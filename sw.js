@@ -1,4 +1,4 @@
-const CACHE_NAME = 'samu-radio-pwa-v2';
+const CACHE_NAME = 'samu-radio-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
