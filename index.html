@@ -243,9 +243,9 @@
 
   <script>
     // Cole aqui a URL /exec do seu Web App do Google Apps Script para sincronizar celular e PC
-    const WEBAPP_API_URL = 'https://script.google.com/macros/s/AKfycbzMAlqHDlEM6_74mfZRlLmUk8g8Apop56tQaoY5cQI0hu0XbdZvZAhKTDqLiSdbaz-r3w/exec';
+    const WEBAPP_API_URL = '';
 
-    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v4';
+    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v5';
     const DEFAULT_OPERATORS = ['J. Ferreira', 'Jessean Carlos', 'Veronildo'];
     const DEFAULT_PRESETS = {
       USA: [
@@ -373,6 +373,18 @@
       const map = {};
       list.forEach((v, idx) => { map[v.id] = idx + 1; });
       return map;
+    }
+
+    function normalizeDispatchItem(item) {
+      if (!item || typeof item !== 'object') return null;
+      return {
+        vtrId: item.vtrId || item.vtr || 'VTR',
+        vtrType: item.vtrType || item.type || 'USA',
+        action: item.action || 'SAÍDA',
+        detail: item.detail || item.text || '',
+        timeOut: item.timeOut || item.time || item.sentAt || '--:--',
+        operator: item.operator || item.sentBy || 'Rádio'
+      };
     }
 
     function recordDispatch(vtrId, vtrType, actionLabel, detail) {
@@ -547,22 +559,29 @@
     }
 
     function renderRecent() {
-      const list = (state.recentDispatches || []).slice(0, 5);
+      const rawList =
+        (Array.isArray(state.recentDispatches) && state.recentDispatches.length
+          ? state.recentDispatches
+          : state.occurrences) || [];
+      const list = rawList.map(normalizeDispatchItem).filter(Boolean).slice(0, 5);
       const el = document.getElementById('recent-dispatches-list');
+
       if (!list.length) {
         el.innerHTML = `<div class="col-span-full text-sm text-slate-400 italic">Nenhuma saída registrada ainda.</div>`;
         return;
       }
+
       el.innerHTML = list.map((item, i) => {
         const isUsa = item.vtrType === 'USA';
         return `
           <div class="rounded-xl p-3 bg-slate-950 border ${isUsa ? 'border-red-800/80' : 'border-blue-800/80'} space-y-1">
             <div class="flex items-center justify-between text-xs font-bold">
               <span class="px-2 py-0.5 rounded text-white font-black ${isUsa ? 'bg-red-600' : 'bg-blue-600'}">${escapeHtml(item.vtrType)}</span>
-              <span class="text-slate-400 tabular-nums">${i + 1}º • ${escapeHtml(item.timeOut || '--:--')}</span>
+              <span class="text-slate-400 tabular-nums">${i + 1}º • ${escapeHtml(item.timeOut)}</span>
             </div>
             <div class="text-xl font-black text-white">${escapeHtml(item.vtrId)}</div>
-            <div class="text-xs text-slate-300 truncate">${escapeHtml(item.action || 'SAÍDA')} • ${escapeHtml(item.operator || 'Rádio')}</div>
+            <div class="text-xs text-slate-300 truncate">${escapeHtml(item.action)} • ${escapeHtml(item.operator)}</div>
+            ${item.detail ? `<div class="text-[11px] text-slate-400 line-clamp-2 break-words">${escapeHtml(item.detail)}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -650,13 +669,22 @@
         if (reqVersion !== stateVersion || isMutating || (Date.now() - lastMutationAt < 4000)) return;
 
         if (data && data.ok && data.state) {
+          const prevRecent = Array.isArray(state.recentDispatches) ? state.recentDispatches : [];
+          const prevOcc = Array.isArray(state.occurrences) ? state.occurrences : [];
           const keepOp = state.operator;
           const keepTarget = state.radioTarget;
+
           state = {
             ...data.state,
             operator: keepOp || data.state.operator,
             radioTarget: keepTarget || data.state.radioTarget
           };
+          if (!Array.isArray(state.recentDispatches) || !state.recentDispatches.length) {
+            state.recentDispatches = prevRecent.length ? prevRecent : prevOcc.slice(0, 10);
+          }
+          if (!Array.isArray(state.occurrences) || !state.occurrences.length) {
+            state.occurrences = prevOcc.length ? prevOcc : state.recentDispatches.slice(0, 30);
+          }
           syncReturnCounter();
           saveLocal();
           renderAll();
@@ -679,6 +707,8 @@
         const data = await res.json();
         if (data && data.ok) {
           if (data.state && payload.clientVersion === stateVersion) {
+            const prevRecent = Array.isArray(state.recentDispatches) ? state.recentDispatches : [];
+            const prevOcc = Array.isArray(state.occurrences) ? state.occurrences : [];
             const keepOp = state.operator;
             const keepTarget = state.radioTarget;
             state = {
@@ -686,6 +716,12 @@
               operator: keepOp || data.state.operator,
               radioTarget: keepTarget || data.state.radioTarget
             };
+            if (!Array.isArray(state.recentDispatches) || !state.recentDispatches.length) {
+              state.recentDispatches = prevRecent.length ? prevRecent : prevOcc.slice(0, 10);
+            }
+            if (!Array.isArray(state.occurrences) || !state.occurrences.length) {
+              state.occurrences = prevOcc.length ? prevOcc : state.recentDispatches.slice(0, 30);
+            }
             syncReturnCounter();
             saveLocal();
             renderAll();
