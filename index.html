@@ -33,6 +33,7 @@
     body.tv-mode #usb-controls,
     body.tv-mode #btn-install-app,
     body.tv-mode #modal-occurrence,
+    body.tv-mode #modal-return,
     body.tv-mode .btn-clear-pending { display: none !important; }
   </style>
 </head>
@@ -97,6 +98,24 @@
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" id="btn-cancel-modal-occ" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm cursor-pointer">Cancelar</button>
         <button type="button" id="btn-confirm-modal-occ" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-sm cursor-pointer">Salvar Registro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ESCOLHER VIATURA NO RETORNO -->
+  <div id="modal-return" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-emerald-500 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <h3 id="modal-return-title" class="text-xl font-black text-white">Confirmar Retorno</h3>
+        <button type="button" id="btn-close-modal-return" class="text-slate-400 hover:text-white font-black text-xl cursor-pointer">×</button>
+      </div>
+      <div class="space-y-2">
+        <label for="modal-return-vtr" class="text-xs font-bold uppercase text-slate-400">Qual viatura voltou?</label>
+        <select id="modal-return-vtr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold"></select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="btn-cancel-modal-return" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm cursor-pointer">Cancelar</button>
+        <button type="button" id="btn-confirm-modal-return" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-sm cursor-pointer">Confirmar Retorno</button>
       </div>
     </div>
   </div>
@@ -257,7 +276,7 @@
 
   <script>
     const WEBAPP_API_URL = 'https://script.google.com/macros/s/AKfycbzMAlqHDlEM6_74mfZRlLmUk8g8Apop56tQaoY5cQI0hu0XbdZvZAhKTDqLiSdbaz-r3w/exec';
-    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v9';
+    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v10';
     const DEFAULT_OPERATORS = ['J. Ferreira', 'Jessean Carlos', 'Veronildo'];
     const FIXED_ORDER = {
       USA: ['USA 01', 'USA02'],
@@ -288,6 +307,7 @@
 
     let activeTab = rawView === 'radio' ? 'radio' : 'dashboard';
     let modalType = 'USA';
+    let returnModalType = 'USA';
     let returnCounter = 1;
     let deferredInstallPrompt = null;
     let activeMutations = 0;
@@ -482,15 +502,55 @@
       });
     }
 
-    function handleVoltou(type) {
+    function executeVoltou(type, vtrId) {
       runMutation(type, (q) => {
-        const target = q.find(v => v.status === 'em_ocorrencia');
-        if (!target) { showToast(`Nenhuma ${type} em ocorrência para retorno.`, 'warning'); return { ok: false }; }
-        target.status = 'disponivel'; target.returnSeq = ++returnCounter; target.returned = true;
+        const target = q.find(v => v.id === vtrId && v.status === 'em_ocorrencia');
+        if (!target) {
+          showToast(`Viatura ${vtrId} não está em ocorrência.`, 'warning');
+          return { ok: false };
+        }
+        target.status = 'disponivel';
+        target.returnSeq = ++returnCounter;
+        target.returned = true;
         recordDispatch(target.id, type, 'RETORNO', 'Retornou à base');
         showToast(`✅ ${target.id} voltou e entrou na fila de retorno!`, 'success');
-        return { ok: true, payload: { action: 'vtr_voltou', type, vtrId: target.id, returnSeq: target.returnSeq, operator: state.operator } };
+        return {
+          ok: true,
+          payload: {
+            action: 'vtr_voltou',
+            type,
+            vtrId: target.id,
+            returnSeq: target.returnSeq,
+            operator: state.operator
+          }
+        };
       });
+    }
+
+    function openReturnModal(type, activeList) {
+      returnModalType = type;
+      document.getElementById('modal-return-title').textContent = `Confirmar Retorno (${type})`;
+      const sel = document.getElementById('modal-return-vtr');
+      sel.innerHTML = activeList.map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.id)}</option>`).join('');
+      document.getElementById('modal-return').classList.remove('hidden');
+    }
+
+    function closeReturnModal() {
+      document.getElementById('modal-return').classList.add('hidden');
+    }
+
+    function handleVoltou(type) {
+      const q = getQueue(type);
+      const activeList = q.filter(v => v.status === 'em_ocorrencia');
+      if (!activeList.length) {
+        showToast(`Nenhuma ${type} em ocorrência para retorno.`, 'warning');
+        return;
+      }
+      if (activeList.length === 1) {
+        executeVoltou(type, activeList[0].id);
+        return;
+      }
+      openReturnModal(type, activeList);
     }
 
     function handlePularVez(type) {
@@ -801,6 +861,7 @@
         if (!state.operators.includes(name)) state.operators.push(name);
         state.operator = name; inp.value = ''; saveLocal(); renderOperatorsAndPresets();
       });
+
       document.getElementById('btn-usa-saiu').addEventListener('click', () => handleSaiu('USA'));
       document.getElementById('btn-usa-voltou').addEventListener('click', () => handleVoltou('USA'));
       document.getElementById('btn-usa-pular').addEventListener('click', () => handlePularVez('USA'));
@@ -828,6 +889,16 @@
         });
         closeOccurrenceModal();
       });
+
+      document.getElementById('btn-close-modal-return').addEventListener('click', closeReturnModal);
+      document.getElementById('btn-cancel-modal-return').addEventListener('click', closeReturnModal);
+      document.getElementById('btn-confirm-modal-return').addEventListener('click', () => {
+        if (isReadOnlyTv) return;
+        const vtrId = document.getElementById('modal-return-vtr').value;
+        closeReturnModal();
+        if (vtrId) executeVoltou(returnModalType, vtrId);
+      });
+
       document.getElementById('btn-target-usa').addEventListener('click', () => { state.radioTarget = 'USA'; saveLocal(); renderOperatorsAndPresets(); });
       document.getElementById('btn-target-usb').addEventListener('click', () => { state.radioTarget = 'USB'; saveLocal(); renderOperatorsAndPresets(); });
       document.getElementById('btn-apply-preset').addEventListener('click', () => {
