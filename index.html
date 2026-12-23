@@ -48,12 +48,12 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-xl sm:text-2xl font-black tracking-wide text-white leading-tight truncate">SAMU REGIONAL SOUSA • CONTROLE DE VTR</h1>
-          <p class="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase truncate">DASHBOARD OPERACIONAL & RÁDIO</p>
+          <p id="header-subtitle" class="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase truncate">DASHBOARD OPERACIONAL & RÁDIO</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-700">
+        <div id="tab-bar" class="flex bg-slate-900 p-1 rounded-xl border border-slate-700">
           <button type="button" id="tab-dashboard" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black bg-red-600 text-white cursor-pointer">Dashboard</button>
           <button type="button" id="tab-radio" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black text-slate-300 hover:text-white cursor-pointer">Rádio</button>
         </div>
@@ -97,7 +97,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 space-y-6">
 
     <!-- BARRA DE OPERADOR -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+    <div id="operator-bar" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="text-sm text-slate-300">
         Operador ativo para saída, chegada e despacho: <strong id="active-operator-label" class="text-amber-300">J. Ferreira</strong>
       </div>
@@ -243,9 +243,9 @@
 
   <script>
     // Cole aqui a URL /exec do seu Web App do Google Apps Script para sincronizar celular e PC
-    const WEBAPP_API_URL = 'https://script.google.com/macros/s/AKfycbzMAlqHDlEM6_74mfZRlLmUk8g8Apop56tQaoY5cQI0hu0XbdZvZAhKTDqLiSdbaz-r3w/exec';
+    const WEBAPP_API_URL = '';
 
-    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v3';
+    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v4';
     const DEFAULT_OPERATORS = ['J. Ferreira', 'Jessean Carlos', 'Veronildo'];
     const DEFAULT_PRESETS = {
       USA: [
@@ -260,10 +260,19 @@
       ]
     };
 
-    let activeTab = 'dashboard';
+    const urlParams = new URLSearchParams(window.location.search);
+    const viewParam = (urlParams.get('view') || '').toLowerCase();
+    const isDashboardOnly = viewParam === 'dashboard';
+
+    let activeTab = viewParam === 'radio' ? 'radio' : 'dashboard';
     let modalType = 'USA';
     let returnCounter = 1;
     let deferredInstallPrompt = null;
+
+    let isMutating = false;
+    let lastMutationAt = 0;
+    let stateVersion = 0;
+    let activePullController = null;
 
     function clonePresets() {
       return { USA: DEFAULT_PRESETS.USA.map(p => ({ ...p })), USB: DEFAULT_PRESETS.USB.map(p => ({ ...p })) };
@@ -324,6 +333,15 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
+    function syncReturnCounter() {
+      const all = [...(state.usaQueue || []), ...(state.usbQueue || [])];
+      const maxSeq = all.reduce(
+        (acc, v) => Math.max(acc, typeof v.returnSeq === 'number' ? v.returnSeq : 0),
+        0
+      );
+      if (maxSeq >= returnCounter) returnCounter = maxSeq;
+    }
+
     function setSyncStatus(text, ok = false) {
       const el = document.getElementById('sync-status');
       el.textContent = text;
@@ -363,44 +381,92 @@
       state.occurrences = [item, ...(state.occurrences || [])].slice(0, 30);
     }
 
-    function handleSaiu(type) {
+    function runMutation(type, mutatorFn) {
       const q = getQueue(type);
-      const idx = getNextAvailableIndex(type);
-      if (idx === -1) return showToast(`Nenhuma ${type} disponível para saída.`, 'warning');
-      const vtr = q[idx];
-      vtr.status = 'em_ocorrencia';
-      vtr.returnSeq = null;
-      vtr.returned = false;
-      const pending = type === 'USA' ? state.pendingUSA : state.pendingUSB;
-      recordDispatch(vtr.id, type, 'SAÍDA', pending && pending.text ? pending.text : 'Despacho via rádio');
-      if (type === 'USA') state.pendingUSA = null; else state.pendingUSB = null;
-      saveLocal(); renderAll();
-      postToSheet({ action: 'vtr_saiu', type, vtrId: vtr.id, operator: state.operator });
-      showToast(`🚨 ${vtr.id} saiu em ocorrência!`, type === 'USA' ? 'usa' : 'usb');
+      const result = mutatorFn(q);
+      if (!result || !result.ok) return;
+
+      stateVersion += 1;
+      isMutating = true;
+      lastMutationAt = Date.now();
+      syncReturnCounter();
+      saveLocal();
+      renderAll();
+
+      const payload = {
+        ...(result.payload || {}),
+        clientVersion: stateVersion
+      };
+
+      postToSheet(payload).finally(() => {
+        isMutating = false;
+        lastMutationAt = Date.now();
+      });
+    }
+
+    function handleSaiu(type) {
+      runMutation(type, (q) => {
+        const idx = getNextAvailableIndex(type);
+        if (idx === -1) {
+          showToast(`Nenhuma ${type} disponível para saída.`, 'warning');
+          return { ok: false };
+        }
+        const vtr = q[idx];
+        vtr.status = 'em_ocorrencia';
+        vtr.returnSeq = null;
+        vtr.returned = false;
+        const pending = type === 'USA' ? state.pendingUSA : state.pendingUSB;
+        recordDispatch(vtr.id, type, 'SAÍDA', pending && pending.text ? pending.text : 'Despacho via rádio');
+        if (type === 'USA') state.pendingUSA = null;
+        else state.pendingUSB = null;
+        showToast(`🚨 ${vtr.id} saiu em ocorrência!`, type === 'USA' ? 'usa' : 'usb');
+        return {
+          ok: true,
+          payload: { action: 'vtr_saiu', type, vtrId: vtr.id, operator: state.operator }
+        };
+      });
     }
 
     function handleVoltou(type) {
-      const q = getQueue(type);
-      const target = q.find(v => v.status === 'em_ocorrencia');
-      if (!target) return showToast(`Nenhuma ${type} em ocorrência para retorno.`, 'warning');
-      target.status = 'disponivel';
-      target.returnSeq = ++returnCounter;
-      target.returned = true;
-      recordDispatch(target.id, type, 'RETORNO', 'Retornou à base');
-      saveLocal(); renderAll();
-      postToSheet({ action: 'vtr_voltou', type, vtrId: target.id, returnSeq: target.returnSeq, operator: state.operator });
-      showToast(`✅ ${target.id} voltou e entrou na fila de retorno!`, 'success');
+      runMutation(type, (q) => {
+        const target = q.find(v => v.status === 'em_ocorrencia');
+        if (!target) {
+          showToast(`Nenhuma ${type} em ocorrência para retorno.`, 'warning');
+          return { ok: false };
+        }
+        target.status = 'disponivel';
+        target.returnSeq = ++returnCounter;
+        target.returned = true;
+        recordDispatch(target.id, type, 'RETORNO', 'Retornou à base');
+        showToast(`✅ ${target.id} voltou e entrou na fila de retorno!`, 'success');
+        return {
+          ok: true,
+          payload: {
+            action: 'vtr_voltou',
+            type,
+            vtrId: target.id,
+            returnSeq: target.returnSeq,
+            operator: state.operator
+          }
+        };
+      });
     }
 
     function handlePularVez(type) {
-      const q = getQueue(type);
-      const idx = getNextAvailableIndex(type);
-      if (idx === -1) return showToast(`Nenhuma ${type} disponível para pular.`, 'warning');
-      const [moved] = q.splice(idx, 1);
-      q.push(moved);
-      saveLocal(); renderAll();
-      postToSheet({ action: 'vtr_pular', type, vtrId: moved.id, operator: state.operator });
-      showToast(`⏭️ Vez de ${moved.id} movida para o fim da fila.`, 'info');
+      runMutation(type, (q) => {
+        const idx = getNextAvailableIndex(type);
+        if (idx === -1) {
+          showToast(`Nenhuma ${type} disponível para pular.`, 'warning');
+          return { ok: false };
+        }
+        const [moved] = q.splice(idx, 1);
+        q.push(moved);
+        showToast(`⏭️ Vez de ${moved.id} movida para o fim da fila.`, 'info');
+        return {
+          ok: true,
+          payload: { action: 'vtr_pular', type, vtrId: moved.id, operator: state.operator }
+        };
+      });
     }
 
     function openOccurrenceModal(type) {
@@ -553,6 +619,7 @@
     }
 
     function switchTab(tab) {
+      if (isDashboardOnly) tab = 'dashboard';
       activeTab = tab;
       const isDash = tab === 'dashboard';
       document.getElementById('view-dashboard').classList.toggle('hidden', !isDash);
@@ -567,17 +634,38 @@
 
     async function pullApi() {
       if (!WEBAPP_API_URL) { setSyncStatus('Modo Local', false); return; }
+      if (isMutating || (Date.now() - lastMutationAt < 4000)) return;
+
+      if (activePullController) activePullController.abort();
+      activePullController = new AbortController();
+      const reqVersion = stateVersion;
+
       try {
         const sep = WEBAPP_API_URL.includes('?') ? '&' : '?';
-        const res = await fetch(`${WEBAPP_API_URL}${sep}api=1&_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${WEBAPP_API_URL}${sep}api=1&_t=${Date.now()}`, {
+          cache: 'no-store',
+          signal: activePullController.signal
+        });
         const data = await res.json();
+        if (reqVersion !== stateVersion || isMutating || (Date.now() - lastMutationAt < 4000)) return;
+
         if (data && data.ok && data.state) {
           const keepOp = state.operator;
           const keepTarget = state.radioTarget;
-          state = { ...data.state, operator: keepOp || data.state.operator, radioTarget: keepTarget || data.state.radioTarget };
-          saveLocal(); renderAll(); setSyncStatus('Planilha • 5s', true);
+          state = {
+            ...data.state,
+            operator: keepOp || data.state.operator,
+            radioTarget: keepTarget || data.state.radioTarget
+          };
+          syncReturnCounter();
+          saveLocal();
+          renderAll();
+          setSyncStatus('Planilha • 5s', true);
         }
-      } catch (e) { setSyncStatus('Sem API (Local)', false); }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        setSyncStatus('Sem API (Local)', false);
+      }
     }
 
     async function postToSheet(payload) {
@@ -589,8 +677,24 @@
           body: JSON.stringify({ ...payload, state })
         });
         const data = await res.json();
-        if (data && data.ok) setSyncStatus('Salvo na planilha', true);
-      } catch (e) { setSyncStatus('Pendente (offline)', false); }
+        if (data && data.ok) {
+          if (data.state && payload.clientVersion === stateVersion) {
+            const keepOp = state.operator;
+            const keepTarget = state.radioTarget;
+            state = {
+              ...data.state,
+              operator: keepOp || data.state.operator,
+              radioTarget: keepTarget || data.state.radioTarget
+            };
+            syncReturnCounter();
+            saveLocal();
+            renderAll();
+          }
+          setSyncStatus('Salvo na planilha', true);
+        }
+      } catch (e) {
+        setSyncStatus('Pendente (offline)', false);
+      }
     }
 
     window.addEventListener('beforeinstallprompt', e => {
@@ -609,12 +713,20 @@
         document.getElementById('btn-install-app').classList.add('hidden');
       });
 
+      if (isDashboardOnly) {
+        document.getElementById('tab-bar').classList.add('hidden');
+        document.getElementById('header-subtitle').textContent = 'DASHBOARD OPERACIONAL • CONDUTORES';
+        document.getElementById('view-radio').classList.add('hidden');
+      }
+
       const tick = () => {
         const now = new Date();
         document.getElementById('live-clock').textContent = now.toLocaleTimeString('pt-BR');
         document.getElementById('live-date').textContent = now.toLocaleDateString('pt-BR');
       };
       tick(); setInterval(tick, 1000);
+      syncReturnCounter();
+      switchTab(activeTab);
       renderAll(); pullApi(); setInterval(pullApi, 5000);
 
       document.getElementById('tab-dashboard').addEventListener('click', () => switchTab('dashboard'));
@@ -650,12 +762,14 @@
         const vtrId = document.getElementById('modal-occ-vtr').value;
         const text = document.getElementById('modal-occ-text').value.trim();
         if (!text) return showToast('Digite a descrição da ocorrência.', 'warning');
-        const info = { text, sentAt: nowTime(), sentBy: state.operator, vtrId };
-        if (modalType === 'USA') state.pendingUSA = info; else state.pendingUSB = info;
-        recordDispatch(vtrId, modalType, 'OCORRÊNCIA', text);
-        saveLocal(); renderAll(); closeOccurrenceModal();
-        postToSheet({ action: 'register_occurrence', type: modalType, vtrId, text, operator: state.operator });
-        showToast(`📝 Ocorrência registrada para ${vtrId}!`, 'success');
+        runMutation(modalType, () => {
+          const info = { text, sentAt: nowTime(), sentBy: state.operator, vtrId };
+          if (modalType === 'USA') state.pendingUSA = info; else state.pendingUSB = info;
+          recordDispatch(vtrId, modalType, 'OCORRÊNCIA', text);
+          showToast(`📝 Ocorrência registrada para ${vtrId}!`, 'success');
+          return { ok: true, payload: { action: 'register_occurrence', type: modalType, vtrId, text, operator: state.operator } };
+        });
+        closeOccurrenceModal();
       });
 
       document.getElementById('btn-target-usa').addEventListener('click', () => { state.radioTarget = 'USA'; saveLocal(); renderOperatorsAndPresets(); });
@@ -678,8 +792,16 @@
         const info = { text, sentAt: nowTime(), sentBy: state.operator };
         if (target === 'USA') state.pendingUSA = info; else state.pendingUSB = info;
         inp.value = '';
+        stateVersion += 1;
+        isMutating = true;
+        lastMutationAt = Date.now();
         saveLocal(); renderAll(); switchTab('dashboard');
-        await postToSheet({ action: 'dispatch_radio', target, text, operator: state.operator });
+        try {
+          await postToSheet({ action: 'dispatch_radio', target, text, operator: state.operator, clientVersion: stateVersion });
+        } finally {
+          isMutating = false;
+          lastMutationAt = Date.now();
+        }
         showToast(`📤 Enviado para ${target}!`, target === 'USA' ? 'usa' : 'usb');
       });
     });
