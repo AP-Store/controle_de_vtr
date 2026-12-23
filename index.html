@@ -253,6 +253,7 @@
           <option value="">Selecione um modelo de ocorrência...</option>
         </select>
         <button type="button" id="btn-apply-preset" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">Aplicar Texto</button>
+        <button type="button" id="btn-save-preset" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm cursor-pointer">+ Salvar Modelo</button>
       </div>
 
       <form id="radio-form" class="space-y-3">
@@ -276,7 +277,8 @@
 
   <script>
     const WEBAPP_API_URL = 'https://script.google.com/macros/s/AKfycbzMAlqHDlEM6_74mfZRlLmUk8g8Apop56tQaoY5cQI0hu0XbdZvZAhKTDqLiSdbaz-r3w/exec';
-    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v10';
+    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v11';
+    const DRAFT_KEY = STORAGE_KEY + '_radio_drafts';
     const DEFAULT_OPERATORS = ['J. Ferreira', 'Jessean Carlos', 'Veronildo'];
     const FIXED_ORDER = {
       USA: ['USA 01', 'USA02'],
@@ -312,11 +314,22 @@
     let deferredInstallPrompt = null;
     let activeMutations = 0;
     let lastMutationAt = 0;
+    let presetSelectionLockedUntil = 0;
     let stateVersion = 0;
     let activePullController = null;
 
     function clonePresets() {
       return { USA: DEFAULT_PRESETS.USA.map(p => ({ ...p })), USB: DEFAULT_PRESETS.USB.map(p => ({ ...p })) };
+    }
+    function loadRadioDrafts() {
+      try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveRadioDraft(target, text) {
+      try {
+        const d = loadRadioDrafts();
+        d[target] = text;
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+      } catch (e) {}
     }
     function escapeHtml(str) {
       return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -700,9 +713,14 @@
 
       const target = state.radioTarget === 'USB' ? 'USB' : 'USA';
       const presets = (state.presets && state.presets[target]) || [];
-      document.getElementById('preset-select').innerHTML =
+      const presetSel = document.getElementById('preset-select');
+      const prevPresetVal = presetSel.value;
+      presetSel.innerHTML =
         `<option value="">Selecione um modelo de ocorrência (${target})...</option>` +
         presets.map((p, i) => `<option value="${i}">${escapeHtml(p.label)}</option>`).join('');
+      if (prevPresetVal !== '' && Number(prevPresetVal) < presets.length) {
+        presetSel.value = prevPresetVal;
+      }
 
       const btnUsa = document.getElementById('btn-target-usa');
       const btnUsb = document.getElementById('btn-target-usb');
@@ -769,7 +787,9 @@
 
     async function pullApi() {
       if (!WEBAPP_API_URL) { setSyncStatus(isReadOnlyTv ? 'TV • Local' : 'Modo Local', false); return; }
-      if (!isReadOnlyTv && (activeMutations > 0 || (Date.now() - lastMutationAt < 15000))) return;
+      const activeEl = document.activeElement;
+      const isEditingRadio = activeEl && (activeEl.id === 'preset-select' || activeEl.id === 'radio-occurrence-input');
+      if (!isReadOnlyTv && (activeMutations > 0 || (Date.now() - lastMutationAt < 15000) || isEditingRadio || Date.now() < presetSelectionLockedUntil)) return;
 
       if (activePullController) activePullController.abort();
       activePullController = new AbortController();
@@ -778,7 +798,9 @@
         const sep = WEBAPP_API_URL.includes('?') ? '&' : '?';
         const res = await fetch(`${WEBAPP_API_URL}${sep}api=1&_t=${Date.now()}`, { cache: 'no-store', signal: activePullController.signal });
         const data = await res.json();
-        if (!isReadOnlyTv && (activeMutations > 0 || (Date.now() - lastMutationAt < 15000))) return;
+        const curEl = document.activeElement;
+        const stillEditing = curEl && (curEl.id === 'preset-select' || curEl.id === 'radio-occurrence-input');
+        if (!isReadOnlyTv && (activeMutations > 0 || (Date.now() - lastMutationAt < 15000) || stillEditing || Date.now() < presetSelectionLockedUntil)) return;
         if (data && data.ok && data.state) {
           applyServerState(data.state, true);
           setSyncStatus(isReadOnlyTv ? 'TV • 5s' : 'Planilha • 5s', true);
@@ -851,6 +873,18 @@
       switchTab(activeTab);
       renderAll(); pullApi(); setInterval(pullApi, 5000);
 
+      const radioInput = document.getElementById('radio-occurrence-input');
+      const presetSel = document.getElementById('preset-select');
+      const draftsInit = loadRadioDrafts();
+      if (draftsInit[state.radioTarget || 'USA']) radioInput.value = draftsInit[state.radioTarget || 'USA'];
+
+      presetSel.addEventListener('pointerdown', () => { presetSelectionLockedUntil = Date.now() + 12000; });
+      presetSel.addEventListener('change', () => { presetSelectionLockedUntil = Date.now() + 12000; });
+      radioInput.addEventListener('input', () => {
+        presetSelectionLockedUntil = Date.now() + 8000;
+        saveRadioDraft(state.radioTarget === 'USB' ? 'USB' : 'USA', radioInput.value);
+      });
+
       document.getElementById('tab-dashboard').addEventListener('click', () => switchTab('dashboard'));
       document.getElementById('tab-radio').addEventListener('click', () => switchTab('radio'));
       document.getElementById('operator-select').addEventListener('change', e => { state.operator = e.target.value; saveLocal(); renderOperatorsAndPresets(); });
@@ -899,23 +933,65 @@
         if (vtrId) executeVoltou(returnModalType, vtrId);
       });
 
-      document.getElementById('btn-target-usa').addEventListener('click', () => { state.radioTarget = 'USA'; saveLocal(); renderOperatorsAndPresets(); });
-      document.getElementById('btn-target-usb').addEventListener('click', () => { state.radioTarget = 'USB'; saveLocal(); renderOperatorsAndPresets(); });
-      document.getElementById('btn-apply-preset').addEventListener('click', () => {
-        const idx = Number(document.getElementById('preset-select').value);
-        const preset = ((state.presets && state.presets[state.radioTarget]) || [])[idx];
-        if (preset) document.getElementById('radio-occurrence-input').value = preset.text;
+      document.getElementById('btn-target-usa').addEventListener('click', () => {
+        state.radioTarget = 'USA';
+        const d = loadRadioDrafts();
+        radioInput.value = d.USA || '';
+        saveLocal(); renderOperatorsAndPresets();
       });
-      document.getElementById('btn-radio-clear').addEventListener('click', () => { document.getElementById('radio-occurrence-input').value = ''; });
+      document.getElementById('btn-target-usb').addEventListener('click', () => {
+        state.radioTarget = 'USB';
+        const d = loadRadioDrafts();
+        radioInput.value = d.USB || '';
+        saveLocal(); renderOperatorsAndPresets();
+      });
+      document.getElementById('btn-apply-preset').addEventListener('click', () => {
+        const idx = Number(presetSel.value);
+        const preset = ((state.presets && state.presets[state.radioTarget]) || [])[idx];
+        if (preset) {
+          radioInput.value = preset.text;
+          saveRadioDraft(state.radioTarget === 'USB' ? 'USB' : 'USA', radioInput.value);
+          presetSelectionLockedUntil = Date.now() + 12000;
+        }
+      });
+      document.getElementById('btn-save-preset').addEventListener('click', () => {
+        if (isReadOnlyTv) return;
+        const target = state.radioTarget === 'USB' ? 'USB' : 'USA';
+        const text = radioInput.value.trim();
+        if (!text) return showToast('Digite um texto antes de salvar o modelo.', 'warning');
+        const label = text.slice(0, 48) + (text.length > 48 ? '...' : '');
+        state.presets = state.presets || { USA: [], USB: [] };
+        state.presets[target] = state.presets[target] || [];
+        if (!state.presets[target].some(p => p.text === text)) {
+          state.presets[target].unshift({ label, text });
+        }
+        const idx = state.presets[target].findIndex(p => p.text === text);
+        stateVersion += 1;
+        activeMutations += 1;
+        lastMutationAt = Date.now();
+        presetSelectionLockedUntil = Date.now() + 12000;
+        saveLocal();
+        renderOperatorsAndPresets();
+        presetSel.value = String(idx >= 0 ? idx : 0);
+        postToSheet({ action: 'save_preset', target, presets: state.presets, operator: state.operator, clientVersion: stateVersion, state })
+          .finally(() => { activeMutations = Math.max(0, activeMutations - 1); lastMutationAt = Date.now(); });
+        showToast(`Modelo salvo em ${target}!`, 'success');
+      });
+      document.getElementById('btn-radio-clear').addEventListener('click', () => {
+        radioInput.value = '';
+        saveRadioDraft(state.radioTarget === 'USB' ? 'USB' : 'USA', '');
+      });
       document.getElementById('radio-form').addEventListener('submit', async e => {
         e.preventDefault();
         if (isReadOnlyTv) return;
-        const inp = document.getElementById('radio-occurrence-input'), text = inp.value.trim();
+        const text = radioInput.value.trim();
         if (!text) return showToast('Digite o texto da ocorrência.', 'warning');
         const target = state.radioTarget === 'USB' ? 'USB' : 'USA';
         const info = { text, sentAt: nowTime(), sentBy: state.operator };
         if (target === 'USA') state.pendingUSA = info; else state.pendingUSB = info;
-        inp.value = ''; stateVersion += 1; activeMutations += 1; lastMutationAt = Date.now();
+        radioInput.value = '';
+        saveRadioDraft(target, '');
+        stateVersion += 1; activeMutations += 1; lastMutationAt = Date.now();
         saveLocal(); renderAll(); switchTab('dashboard');
         try {
           await postToSheet({ action: 'dispatch_radio', target, text, operator: state.operator, clientVersion: stateVersion, state });
