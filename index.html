@@ -26,6 +26,14 @@
     }
     .pulse-usa { animation: pulse-red 2.2s infinite; }
     .pulse-usb { animation: pulse-blue 2.2s infinite; }
+    body.tv-mode #tab-bar,
+    body.tv-mode #operator-bar,
+    body.tv-mode #view-radio,
+    body.tv-mode #usa-controls,
+    body.tv-mode #usb-controls,
+    body.tv-mode #btn-install-app,
+    body.tv-mode #modal-occurrence,
+    body.tv-mode .btn-clear-pending { display: none !important; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
@@ -60,7 +68,7 @@
         <button id="btn-install-app" type="button" class="hidden text-xs font-black px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/50 transition cursor-pointer">
           📲 Instalar App
         </button>
-        <span id="sync-status" class="text-xs font-black px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/40">Modo Local</span>
+        <span id="sync-status" class="text-xs font-black px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/40">Conectando...</span>
         <div class="bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-1.5 text-right">
           <div id="live-clock" class="text-lg sm:text-xl font-black text-white tabular-nums leading-none">--:--:--</div>
           <div id="live-date" class="text-[11px] font-semibold text-slate-300 tabular-nums mt-0.5">--/--/----</div>
@@ -137,13 +145,16 @@
               <span id="usa-current-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Disponível</span>
             </div>
             <div id="usa-current-code" class="text-4xl sm:text-5xl font-black text-white tracking-tight">USA 01</div>
-            <div class="bg-slate-950 border border-red-900/70 rounded-xl p-3">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-red-400 mb-1">Ocorrência Pendente (USA)</div>
+            <div class="bg-slate-950 border border-red-900/70 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-400">Ocorrência Pendente (USA)</span>
+                <button type="button" id="btn-clear-pending-usa" class="btn-clear-pending text-[11px] font-black px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 cursor-pointer">Limpar</button>
+              </div>
               <p id="usa-pending-text" class="text-sm sm:text-base text-slate-300 italic break-words">Aguardando ocorrência para USA...</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div id="usa-controls" class="grid grid-cols-2 gap-3">
             <button type="button" id="btn-usa-saiu" class="py-3.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-sm sm:text-base shadow-lg border-b-4 border-red-950 cursor-pointer">🚨 USA Saiu</button>
             <button type="button" id="btn-usa-voltou" class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm sm:text-base shadow-lg border-b-4 border-emerald-950 cursor-pointer">✅ USA Voltou</button>
             <button type="button" id="btn-usa-pular" class="py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg border-b-4 border-amber-700 cursor-pointer">⏭️ Pular Vez (USA)</button>
@@ -175,13 +186,16 @@
               <span id="usb-current-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Disponível</span>
             </div>
             <div id="usb-current-code" class="text-4xl sm:text-5xl font-black text-white tracking-tight">USB01</div>
-            <div class="bg-slate-950 border border-blue-900/70 rounded-xl p-3">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-400 mb-1">Ocorrência Pendente (USB)</div>
+            <div class="bg-slate-950 border border-blue-900/70 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-400">Ocorrência Pendente (USB)</span>
+                <button type="button" id="btn-clear-pending-usb" class="btn-clear-pending text-[11px] font-black px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 cursor-pointer">Limpar</button>
+              </div>
               <p id="usb-pending-text" class="text-sm sm:text-base text-slate-300 italic break-words">Aguardando ocorrência para USB...</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div id="usb-controls" class="grid grid-cols-2 gap-3">
             <button type="button" id="btn-usb-saiu" class="py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm sm:text-base shadow-lg border-b-4 border-blue-950 cursor-pointer">🚨 USB Saiu</button>
             <button type="button" id="btn-usb-voltou" class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm sm:text-base shadow-lg border-b-4 border-emerald-950 cursor-pointer">✅ USB Voltou</button>
             <button type="button" id="btn-usb-pular" class="py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg border-b-4 border-amber-700 cursor-pointer">⏭️ Pular Vez (USB)</button>
@@ -242,10 +256,8 @@
   </footer>
 
   <script>
-    // Cole aqui a URL /exec do seu Web App do Google Apps Script para sincronizar celular e PC
     const WEBAPP_API_URL = 'https://script.google.com/macros/s/AKfycbzMAlqHDlEM6_74mfZRlLmUk8g8Apop56tQaoY5cQI0hu0XbdZvZAhKTDqLiSdbaz-r3w/exec';
-
-    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v6';
+    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v9';
     const DEFAULT_OPERATORS = ['J. Ferreira', 'Jessean Carlos', 'Veronildo'];
     const FIXED_ORDER = {
       USA: ['USA 01', 'USA02'],
@@ -265,15 +277,20 @@
     };
 
     const urlParams = new URLSearchParams(window.location.search);
-    const viewParam = (urlParams.get('view') || '').toLowerCase();
-    const isDashboardOnly = viewParam === 'dashboard';
+    const rawView = (urlParams.get('view') || urlParams.get('modo') || urlParams.get('tela') || '').toLowerCase();
+    const isReadOnlyTv = ['tv', 'painel_tv', 'paineltv', 'readonly'].includes(rawView);
+    const isDashboardOnly = rawView === 'dashboard' || isReadOnlyTv;
 
-    let activeTab = viewParam === 'radio' ? 'radio' : 'dashboard';
+    if (isReadOnlyTv) {
+      document.documentElement.classList.add('tv-mode');
+      document.body.classList.add('tv-mode');
+    }
+
+    let activeTab = rawView === 'radio' ? 'radio' : 'dashboard';
     let modalType = 'USA';
     let returnCounter = 1;
     let deferredInstallPrompt = null;
-
-    let isMutating = false;
+    let activeMutations = 0;
     let lastMutationAt = 0;
     let stateVersion = 0;
     let activePullController = null;
@@ -306,9 +323,12 @@
     function normalizeQueueFixedOrder(type, queue) {
       const order = FIXED_ORDER[type] || [];
       const arr = Array.isArray(queue) ? queue.map(v => ({ ...v })) : [];
-      const byId = new Map(arr.map(v => [String(v.id || '').trim(), v]));
+      const byId = new Map(arr.map(v => {
+        const raw = String(v.id || '').trim();
+        const fixed = (raw === 'US01' || raw === 'USA01') ? 'USA 01' : raw;
+        return [fixed, v];
+      }));
       const result = [];
-
       order.forEach(id => {
         const existing = byId.get(id);
         if (existing) {
@@ -325,7 +345,6 @@
           result.push({ id, type, status: 'disponivel', returnSeq: 0, returned: false });
         }
       });
-
       byId.forEach(v => result.push(v));
       return result;
     }
@@ -354,19 +373,21 @@
       pendingUSA: null,
       pendingUSB: null,
       recentDispatches: [],
-      occurrences: []
+      occurrences: [],
+      stateVersion: 0
     };
+    stateVersion = Number(state.stateVersion || 0);
 
     function saveLocal() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        state.stateVersion = stateVersion;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function syncReturnCounter() {
       const all = [...(state.usaQueue || []), ...(state.usbQueue || [])];
-      const maxSeq = all.reduce(
-        (acc, v) => Math.max(acc, typeof v.returnSeq === 'number' ? v.returnSeq : 0),
-        0
-      );
+      const maxSeq = all.reduce((acc, v) => Math.max(acc, typeof v.returnSeq === 'number' ? v.returnSeq : 0), 0);
       if (maxSeq >= returnCounter) returnCounter = maxSeq;
     }
 
@@ -378,9 +399,7 @@
         : 'text-xs font-black px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/40';
     }
 
-    function getQueue(type) {
-      return type === 'USA' ? state.usaQueue : state.usbQueue;
-    }
+    function getQueue(type) { return type === 'USA' ? state.usaQueue : state.usbQueue; }
 
     function getNextAvailableIndex(type) {
       const q = getQueue(type);
@@ -401,8 +420,7 @@
           const seqA = typeof a.returnSeq === 'number' ? a.returnSeq : 0;
           const seqB = typeof b.returnSeq === 'number' ? b.returnSeq : 0;
           if (seqA !== seqB) return seqA - seqB;
-          const order = FIXED_ORDER[type] || [];
-          return order.indexOf(a.id) - order.indexOf(b.id);
+          return (FIXED_ORDER[type] || []).indexOf(a.id) - (FIXED_ORDER[type] || []).indexOf(b.id);
         });
       const map = {};
       list.forEach((v, idx) => { map[v.id] = idx + 1; });
@@ -428,27 +446,24 @@
     }
 
     function runMutation(type, mutatorFn) {
+      if (isReadOnlyTv) return;
       const q = getQueue(type);
       const result = mutatorFn(q);
       if (!result || !result.ok) return;
-
       state.usaQueue = normalizeQueueFixedOrder('USA', state.usaQueue);
       state.usbQueue = normalizeQueueFixedOrder('USB', state.usbQueue);
-
       stateVersion += 1;
-      isMutating = true;
+      activeMutations += 1;
       lastMutationAt = Date.now();
       syncReturnCounter();
       saveLocal();
       renderAll();
-
-      const payload = {
+      postToSheet({
         ...(result.payload || {}),
-        clientVersion: stateVersion
-      };
-
-      postToSheet(payload).finally(() => {
-        isMutating = false;
+        clientVersion: stateVersion,
+        state
+      }).finally(() => {
+        activeMutations = Math.max(0, activeMutations - 1);
         lastMutationAt = Date.now();
       });
     }
@@ -456,71 +471,52 @@
     function handleSaiu(type) {
       runMutation(type, (q) => {
         const idx = getNextAvailableIndex(type);
-        if (idx === -1) {
-          showToast(`Nenhuma ${type} disponível para saída.`, 'warning');
-          return { ok: false };
-        }
+        if (idx === -1) { showToast(`Nenhuma ${type} disponível para saída.`, 'warning'); return { ok: false }; }
         const vtr = q[idx];
-        vtr.status = 'em_ocorrencia';
-        vtr.returnSeq = null;
-        vtr.returned = false;
+        vtr.status = 'em_ocorrencia'; vtr.returnSeq = null; vtr.returned = false;
         const pending = type === 'USA' ? state.pendingUSA : state.pendingUSB;
         recordDispatch(vtr.id, type, 'SAÍDA', pending && pending.text ? pending.text : 'Despacho via rádio');
-        if (type === 'USA') state.pendingUSA = null;
-        else state.pendingUSB = null;
+        if (type === 'USA') state.pendingUSA = null; else state.pendingUSB = null;
         showToast(`🚨 ${vtr.id} saiu em ocorrência!`, type === 'USA' ? 'usa' : 'usb');
-        return {
-          ok: true,
-          payload: { action: 'vtr_saiu', type, vtrId: vtr.id, operator: state.operator }
-        };
+        return { ok: true, payload: { action: 'vtr_saiu', type, vtrId: vtr.id, operator: state.operator } };
       });
     }
 
     function handleVoltou(type) {
       runMutation(type, (q) => {
         const target = q.find(v => v.status === 'em_ocorrencia');
-        if (!target) {
-          showToast(`Nenhuma ${type} em ocorrência para retorno.`, 'warning');
-          return { ok: false };
-        }
-        target.status = 'disponivel';
-        target.returnSeq = ++returnCounter;
-        target.returned = true;
+        if (!target) { showToast(`Nenhuma ${type} em ocorrência para retorno.`, 'warning'); return { ok: false }; }
+        target.status = 'disponivel'; target.returnSeq = ++returnCounter; target.returned = true;
         recordDispatch(target.id, type, 'RETORNO', 'Retornou à base');
         showToast(`✅ ${target.id} voltou e entrou na fila de retorno!`, 'success');
-        return {
-          ok: true,
-          payload: {
-            action: 'vtr_voltou',
-            type,
-            vtrId: target.id,
-            returnSeq: target.returnSeq,
-            operator: state.operator
-          }
-        };
+        return { ok: true, payload: { action: 'vtr_voltou', type, vtrId: target.id, returnSeq: target.returnSeq, operator: state.operator } };
       });
     }
 
     function handlePularVez(type) {
       runMutation(type, (q) => {
         const idx = getNextAvailableIndex(type);
-        if (idx === -1) {
-          showToast(`Nenhuma ${type} disponível para pular.`, 'warning');
-          return { ok: false };
-        }
+        if (idx === -1) { showToast(`Nenhuma ${type} disponível para pular.`, 'warning'); return { ok: false }; }
         const currentVtr = q[idx];
         const maxSeq = q.reduce((m, v) => Math.max(m, typeof v.returnSeq === 'number' ? v.returnSeq : 0), 0);
         currentVtr.returnSeq = maxSeq + 1;
         returnCounter = Math.max(returnCounter, currentVtr.returnSeq);
         showToast(`⏭️ Vez de ${currentVtr.id} passada para o fim da fila.`, 'info');
-        return {
-          ok: true,
-          payload: { action: 'vtr_pular', type, vtrId: currentVtr.id, returnSeq: currentVtr.returnSeq, operator: state.operator }
-        };
+        return { ok: true, payload: { action: 'vtr_pular', type, vtrId: currentVtr.id, returnSeq: currentVtr.returnSeq, operator: state.operator } };
+      });
+    }
+
+    function handleClearPending(type) {
+      runMutation(type, () => {
+        if (type === 'USA') state.pendingUSA = null;
+        else state.pendingUSB = null;
+        showToast(`Relato pendente da ${type} limpo.`, 'info');
+        return { ok: true, payload: { action: 'clear_pending', type, operator: state.operator } };
       });
     }
 
     function openOccurrenceModal(type) {
+      if (isReadOnlyTv) return;
       modalType = type;
       const q = getQueue(type);
       document.getElementById('modal-occ-title').textContent = `Registrar Ocorrência (${type})`;
@@ -533,16 +529,13 @@
       document.getElementById('modal-occurrence').classList.remove('hidden');
     }
 
-    function closeOccurrenceModal() {
-      document.getElementById('modal-occurrence').classList.add('hidden');
-    }
+    function closeOccurrenceModal() { document.getElementById('modal-occurrence').classList.add('hidden'); }
 
     function renderColumn(type) {
       const isUsa = type === 'USA';
       const prefix = isUsa ? 'usa' : 'usb';
       const q = normalizeQueueFixedOrder(type, getQueue(type));
       if (isUsa) state.usaQueue = q; else state.usbQueue = q;
-
       const nextIdx = getNextAvailableIndex(type);
       const nextVtr = nextIdx !== -1 ? q[nextIdx] : null;
       const pending = isUsa ? state.pendingUSA : state.pendingUSB;
@@ -600,18 +593,13 @@
     }
 
     function renderRecent() {
-      const rawList =
-        (Array.isArray(state.recentDispatches) && state.recentDispatches.length
-          ? state.recentDispatches
-          : state.occurrences) || [];
+      const rawList = (Array.isArray(state.recentDispatches) && state.recentDispatches.length ? state.recentDispatches : state.occurrences) || [];
       const list = rawList.map(normalizeDispatchItem).filter(Boolean).slice(0, 5);
       const el = document.getElementById('recent-dispatches-list');
-
       if (!list.length) {
         el.innerHTML = `<div class="col-span-full text-sm text-slate-400 italic">Nenhuma saída registrada ainda.</div>`;
         return;
       }
-
       el.innerHTML = list.map((item, i) => {
         const isUsa = item.vtrType === 'USA';
         return `
@@ -629,6 +617,7 @@
     }
 
     function renderOperatorsAndPresets() {
+      if (isReadOnlyTv) return;
       const ops = Array.isArray(state.operators) && state.operators.length ? state.operators : [...DEFAULT_OPERATORS];
       const opSel = document.getElementById('operator-select');
       opSel.innerHTML = ops.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
@@ -692,47 +681,47 @@
         : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black text-slate-300 hover:text-white cursor-pointer';
     }
 
+    function applyServerState(serverState, isPull) {
+      if (!serverState || typeof serverState !== 'object') return;
+      const serverVersion = Number(serverState.stateVersion || 0);
+      if (isPull && serverVersion && stateVersion && serverVersion < stateVersion) return;
+
+      const prevRecent = Array.isArray(state.recentDispatches) ? state.recentDispatches : [];
+      const prevOcc = Array.isArray(state.occurrences) ? state.occurrences : [];
+      const keepOp = state.operator;
+      const keepTarget = state.radioTarget;
+
+      state = {
+        ...state,
+        ...serverState,
+        usaQueue: normalizeQueueFixedOrder('USA', serverState.usaQueue || state.usaQueue),
+        usbQueue: normalizeQueueFixedOrder('USB', serverState.usbQueue || state.usbQueue),
+        operator: keepOp || serverState.operator,
+        radioTarget: keepTarget || serverState.radioTarget
+      };
+      if (!Array.isArray(state.recentDispatches) || !state.recentDispatches.length) state.recentDispatches = prevRecent.length ? prevRecent : prevOcc.slice(0, 10);
+      if (!Array.isArray(state.occurrences) || !state.occurrences.length) state.occurrences = prevOcc.length ? prevOcc : state.recentDispatches.slice(0, 30);
+      if (serverVersion) stateVersion = Math.max(stateVersion, serverVersion);
+      syncReturnCounter();
+      saveLocal();
+      renderAll();
+    }
+
     async function pullApi() {
-      if (!WEBAPP_API_URL) { setSyncStatus('Modo Local', false); return; }
-      if (isMutating || (Date.now() - lastMutationAt < 4000)) return;
+      if (!WEBAPP_API_URL) { setSyncStatus(isReadOnlyTv ? 'TV • Local' : 'Modo Local', false); return; }
+      if (!isReadOnlyTv && (activeMutations > 0 || (Date.now() - lastMutationAt < 15000))) return;
 
       if (activePullController) activePullController.abort();
       activePullController = new AbortController();
-      const reqVersion = stateVersion;
 
       try {
         const sep = WEBAPP_API_URL.includes('?') ? '&' : '?';
-        const res = await fetch(`${WEBAPP_API_URL}${sep}api=1&_t=${Date.now()}`, {
-          cache: 'no-store',
-          signal: activePullController.signal
-        });
+        const res = await fetch(`${WEBAPP_API_URL}${sep}api=1&_t=${Date.now()}`, { cache: 'no-store', signal: activePullController.signal });
         const data = await res.json();
-        if (reqVersion !== stateVersion || isMutating || (Date.now() - lastMutationAt < 4000)) return;
-
+        if (!isReadOnlyTv && (activeMutations > 0 || (Date.now() - lastMutationAt < 15000))) return;
         if (data && data.ok && data.state) {
-          const prevRecent = Array.isArray(state.recentDispatches) ? state.recentDispatches : [];
-          const prevOcc = Array.isArray(state.occurrences) ? state.occurrences : [];
-          const keepOp = state.operator;
-          const keepTarget = state.radioTarget;
-
-          state = {
-            ...state,
-            ...data.state,
-            usaQueue: normalizeQueueFixedOrder('USA', data.state.usaQueue || state.usaQueue),
-            usbQueue: normalizeQueueFixedOrder('USB', data.state.usbQueue || state.usbQueue),
-            operator: keepOp || data.state.operator,
-            radioTarget: keepTarget || data.state.radioTarget
-          };
-          if (!Array.isArray(state.recentDispatches) || !state.recentDispatches.length) {
-            state.recentDispatches = prevRecent.length ? prevRecent : prevOcc.slice(0, 10);
-          }
-          if (!Array.isArray(state.occurrences) || !state.occurrences.length) {
-            state.occurrences = prevOcc.length ? prevOcc : state.recentDispatches.slice(0, 30);
-          }
-          syncReturnCounter();
-          saveLocal();
-          renderAll();
-          setSyncStatus('Planilha • 5s', true);
+          applyServerState(data.state, true);
+          setSyncStatus(isReadOnlyTv ? 'TV • 5s' : 'Planilha • 5s', true);
         }
       } catch (e) {
         if (e && e.name === 'AbortError') return;
@@ -741,7 +730,7 @@
     }
 
     async function postToSheet(payload) {
-      if (!WEBAPP_API_URL) return;
+      if (!WEBAPP_API_URL || isReadOnlyTv) return;
       try {
         const res = await fetch(WEBAPP_API_URL, {
           method: 'POST',
@@ -750,14 +739,21 @@
         });
         const data = await res.json();
         if (data && data.ok) {
+          if (data.state && !data.ignoredStale) {
+            const srvVer = Number(data.state.stateVersion || 0);
+            if (srvVer >= stateVersion) {
+              stateVersion = srvVer;
+              state.stateVersion = srvVer;
+              saveLocal();
+            }
+          }
           setSyncStatus('Salvo na planilha', true);
         }
-      } catch (e) {
-        setSyncStatus('Pendente (offline)', false);
-      }
+      } catch (e) { setSyncStatus('Pendente (offline)', false); }
     }
 
     window.addEventListener('beforeinstallprompt', e => {
+      if (isReadOnlyTv) return;
       e.preventDefault();
       deferredInstallPrompt = e;
       document.getElementById('btn-install-app').classList.remove('hidden');
@@ -775,8 +771,14 @@
 
       if (isDashboardOnly) {
         document.getElementById('tab-bar').classList.add('hidden');
-        document.getElementById('header-subtitle').textContent = 'DASHBOARD OPERACIONAL • CONDUTORES';
+        document.getElementById('header-subtitle').textContent = isReadOnlyTv ? 'PAINEL TV • MODO LEITURA' : 'DASHBOARD OPERACIONAL • CONDUTORES';
         document.getElementById('view-radio').classList.add('hidden');
+      }
+      if (isReadOnlyTv) {
+        document.getElementById('operator-bar').classList.add('hidden');
+        document.getElementById('usa-controls').classList.add('hidden');
+        document.getElementById('usb-controls').classList.add('hidden');
+        document.getElementById('btn-install-app').classList.add('hidden');
       }
 
       const tick = () => {
@@ -791,36 +793,31 @@
 
       document.getElementById('tab-dashboard').addEventListener('click', () => switchTab('dashboard'));
       document.getElementById('tab-radio').addEventListener('click', () => switchTab('radio'));
-
-      document.getElementById('operator-select').addEventListener('change', e => {
-        state.operator = e.target.value; saveLocal(); renderOperatorsAndPresets();
-      });
-      document.getElementById('btn-toggle-operators').addEventListener('click', () => {
-        document.getElementById('operators-manager-box').classList.toggle('hidden');
-      });
+      document.getElementById('operator-select').addEventListener('change', e => { state.operator = e.target.value; saveLocal(); renderOperatorsAndPresets(); });
+      document.getElementById('btn-toggle-operators').addEventListener('click', () => document.getElementById('operators-manager-box').classList.toggle('hidden'));
       document.getElementById('btn-add-operator').addEventListener('click', () => {
-        const inp = document.getElementById('new-operator-input');
-        const name = inp.value.trim();
+        const inp = document.getElementById('new-operator-input'), name = inp.value.trim();
         if (!name) return;
         if (!state.operators.includes(name)) state.operators.push(name);
         state.operator = name; inp.value = ''; saveLocal(); renderOperatorsAndPresets();
       });
-
       document.getElementById('btn-usa-saiu').addEventListener('click', () => handleSaiu('USA'));
       document.getElementById('btn-usa-voltou').addEventListener('click', () => handleVoltou('USA'));
       document.getElementById('btn-usa-pular').addEventListener('click', () => handlePularVez('USA'));
       document.getElementById('btn-usa-registrar').addEventListener('click', () => openOccurrenceModal('USA'));
+      document.getElementById('btn-clear-pending-usa').addEventListener('click', () => handleClearPending('USA'));
 
       document.getElementById('btn-usb-saiu').addEventListener('click', () => handleSaiu('USB'));
       document.getElementById('btn-usb-voltou').addEventListener('click', () => handleVoltou('USB'));
       document.getElementById('btn-usb-pular').addEventListener('click', () => handlePularVez('USB'));
       document.getElementById('btn-usb-registrar').addEventListener('click', () => openOccurrenceModal('USB'));
+      document.getElementById('btn-clear-pending-usb').addEventListener('click', () => handleClearPending('USB'));
 
       document.getElementById('btn-close-modal-occ').addEventListener('click', closeOccurrenceModal);
       document.getElementById('btn-cancel-modal-occ').addEventListener('click', closeOccurrenceModal);
       document.getElementById('btn-confirm-modal-occ').addEventListener('click', () => {
-        const vtrId = document.getElementById('modal-occ-vtr').value;
-        const text = document.getElementById('modal-occ-text').value.trim();
+        if (isReadOnlyTv) return;
+        const vtrId = document.getElementById('modal-occ-vtr').value, text = document.getElementById('modal-occ-text').value.trim();
         if (!text) return showToast('Digite a descrição da ocorrência.', 'warning');
         runMutation(modalType, () => {
           const info = { text, sentAt: nowTime(), sentBy: state.operator, vtrId };
@@ -831,35 +828,28 @@
         });
         closeOccurrenceModal();
       });
-
       document.getElementById('btn-target-usa').addEventListener('click', () => { state.radioTarget = 'USA'; saveLocal(); renderOperatorsAndPresets(); });
       document.getElementById('btn-target-usb').addEventListener('click', () => { state.radioTarget = 'USB'; saveLocal(); renderOperatorsAndPresets(); });
       document.getElementById('btn-apply-preset').addEventListener('click', () => {
         const idx = Number(document.getElementById('preset-select').value);
         const preset = ((state.presets && state.presets[state.radioTarget]) || [])[idx];
-        if (!preset) return;
-        document.getElementById('radio-occurrence-input').value = preset.text;
+        if (preset) document.getElementById('radio-occurrence-input').value = preset.text;
       });
-      document.getElementById('btn-radio-clear').addEventListener('click', () => {
-        document.getElementById('radio-occurrence-input').value = '';
-      });
+      document.getElementById('btn-radio-clear').addEventListener('click', () => { document.getElementById('radio-occurrence-input').value = ''; });
       document.getElementById('radio-form').addEventListener('submit', async e => {
         e.preventDefault();
-        const inp = document.getElementById('radio-occurrence-input');
-        const text = inp.value.trim();
+        if (isReadOnlyTv) return;
+        const inp = document.getElementById('radio-occurrence-input'), text = inp.value.trim();
         if (!text) return showToast('Digite o texto da ocorrência.', 'warning');
         const target = state.radioTarget === 'USB' ? 'USB' : 'USA';
         const info = { text, sentAt: nowTime(), sentBy: state.operator };
         if (target === 'USA') state.pendingUSA = info; else state.pendingUSB = info;
-        inp.value = '';
-        stateVersion += 1;
-        isMutating = true;
-        lastMutationAt = Date.now();
+        inp.value = ''; stateVersion += 1; activeMutations += 1; lastMutationAt = Date.now();
         saveLocal(); renderAll(); switchTab('dashboard');
         try {
-          await postToSheet({ action: 'dispatch_radio', target, text, operator: state.operator, clientVersion: stateVersion });
+          await postToSheet({ action: 'dispatch_radio', target, text, operator: state.operator, clientVersion: stateVersion, state });
         } finally {
-          isMutating = false;
+          activeMutations = Math.max(0, activeMutations - 1);
           lastMutationAt = Date.now();
         }
         showToast(`📤 Enviado para ${target}!`, target === 'USA' ? 'usa' : 'usb');
