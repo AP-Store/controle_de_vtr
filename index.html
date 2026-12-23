@@ -3,332 +3,174 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SAMU 192 Regional Sousa - Controle de VTRs</title>
+  <meta name="theme-color" content="#050d1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rádio SAMU" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>SAMU 192 Regional Sousa — Rádio Operador</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; }
-    @keyframes pulse-red {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
-      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
-    }
-    @keyframes pulse-blue {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); }
-      50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
-    }
-    .pulse-usa { animation: pulse-red 2.2s infinite; }
-    .pulse-usb { animation: pulse-blue 2.2s infinite; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
-  <!-- CABEÇALHO UNIFICADO -->
+  <!-- CABEÇALHO -->
   <header class="bg-[#050d1a] border-t-2 border-sky-600 border-b-[3px] border-b-red-600 shadow-2xl">
-    <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-        <div class="flex items-center gap-2 shrink-0">
-          <img id="samu-logo-img" alt="SAMU 192" class="hidden h-12 sm:h-14 w-auto object-contain rounded-lg bg-white px-1.5 py-1" />
-          <div id="samu-logo-fallback" class="flex items-center gap-2 bg-white rounded-xl px-2 py-1 shadow-lg">
-            <svg viewBox="0 0 64 64" class="w-8 h-8 sm:w-10 sm:h-10 shrink-0" aria-hidden="true">
-              <circle cx="32" cy="32" r="30" fill="#ffffff" stroke="#dc2626" stroke-width="3"/>
-              <rect x="26" y="12" width="12" height="40" rx="3" fill="#dc2626"/>
-              <rect x="12" y="26" width="40" height="12" rx="3" fill="#dc2626"/>
-              <circle cx="32" cy="32" r="6" fill="#f59e0b"/>
-            </svg>
-            <div class="leading-none pr-1">
-              <div class="text-[9px] sm:text-[10px] font-black tracking-wider text-amber-500 uppercase">SAMU</div>
-              <div class="text-base sm:text-xl font-black text-red-600 tracking-tight">192</div>
-            </div>
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-2 bg-white rounded-xl px-2.5 py-1.5 shadow-lg shrink-0">
+          <svg viewBox="0 0 64 64" class="w-9 h-9 shrink-0" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" fill="#ffffff" stroke="#dc2626" stroke-width="3"/>
+            <rect x="26" y="12" width="12" height="40" rx="3" fill="#dc2626"/>
+            <rect x="12" y="26" width="40" height="12" rx="3" fill="#dc2626"/>
+            <circle cx="32" cy="32" r="6" fill="#f59e0b"/>
+          </svg>
+          <div class="leading-none pr-1">
+            <div class="text-[10px] font-black tracking-wider text-amber-500 uppercase">SAMU</div>
+            <div class="text-lg font-black text-red-600 tracking-tight">192</div>
           </div>
         </div>
-
         <div class="min-w-0">
-          <h1 class="text-xl sm:text-3xl font-black tracking-wide text-white leading-tight truncate">SAMU REGIONAL SOUSA</h1>
-          <p class="text-[11px] sm:text-xs font-medium tracking-wider text-slate-300 uppercase truncate">CENTRAL DE REGULAÇÃO — MONITORAMENTO OPERACIONAL</p>
+          <h1 class="text-xl sm:text-2xl font-black tracking-wide text-white leading-tight truncate">RÁDIO OPERADOR • SOUSA-PB</h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-300 uppercase truncate">CENTRAL DE REGULAÇÃO REGIONAL SAMU 192</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <span id="sync-status" class="text-xs font-black px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">Conectando...</span>
+      <div class="flex items-center gap-2.5">
+        <button id="btn-install-app" type="button" class="hidden text-xs font-black px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/50 transition cursor-pointer">
+          📲 Instalar App
+        </button>
+        <span id="sync-status" class="text-xs font-black px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/40">Modo Local</span>
         <div class="bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-1.5 text-right">
-          <div id="live-clock" class="text-base sm:text-xl font-black tracking-wider text-white tabular-nums leading-none">--:--:--</div>
+          <div id="live-clock" class="text-lg sm:text-xl font-black text-white tabular-nums leading-none">--:--:--</div>
           <div id="live-date" class="text-[11px] font-semibold text-slate-300 tabular-nums mt-0.5">--/--/----</div>
         </div>
-        <button id="btn-open-reset" type="button" class="text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-amber-200 border border-amber-500/40 rounded-xl px-3.5 py-2.5 transition cursor-pointer">🔒 Resetar Dados</button>
       </div>
     </div>
-
-    <nav class="bg-slate-950/85 border-t border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap gap-2">
-        <button type="button" data-tab="dashboard" class="tab-btn flex-1 sm:flex-none min-w-[140px] px-5 py-2.5 rounded-xl font-black text-sm sm:text-base transition cursor-pointer flex items-center justify-center gap-2"><span>📋</span> Dashboard</button>
-        <button type="button" data-tab="radio" class="tab-btn flex-1 sm:flex-none min-w-[160px] px-5 py-2.5 rounded-xl font-black text-sm sm:text-base transition cursor-pointer flex items-center justify-center gap-2"><span>📻</span> Rádio Operador</button>
-        <button type="button" data-tab="split" class="tab-btn hidden xl:flex px-5 py-2.5 rounded-xl font-black text-sm sm:text-base transition cursor-pointer flex items-center justify-center gap-2"><span>🖥️</span> Ver Lado a Lado</button>
-      </div>
-    </nav>
   </header>
 
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
-    <div id="main-grid" class="grid grid-cols-1 gap-6">
-      <section id="view-dashboard" class="space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <div class="bg-slate-900 border-2 border-red-600 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-red-900/70">
-              <div class="flex items-center gap-2.5">
-                <span class="px-3 py-1 rounded-xl bg-red-600 text-white font-black text-sm tracking-wide">USA</span>
-                <div>
-                  <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Suporte Avançado</h2>
-                  <p class="text-xs font-semibold text-red-300">Fila independente • USA 01 e USA02</p>
-                </div>
-              </div>
-              <span id="usa-available-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0 disponível(is)</span>
-            </div>
-            <div class="bg-slate-800 border-2 border-red-500 rounded-2xl p-4 pulse-usa">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-red-300">● VTR da Vez (USA)</span>
-                <span id="usa-current-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Disponível</span>
-              </div>
-              <div id="usa-current-code" class="text-4xl sm:text-5xl font-black text-white tracking-tight">USA 01</div>
-              <div class="mt-3 bg-slate-950 border border-red-800/80 rounded-xl p-3.5">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="text-xs font-extrabold uppercase tracking-wider text-red-400">Ocorrência Pendente (USA)</span>
-                  <button id="btn-clear-usa-pending" type="button" class="hidden text-xs font-bold text-slate-400 hover:text-red-400 transition cursor-pointer">Limpar</button>
-                </div>
-                <p id="usa-pending-text" class="text-base sm:text-lg font-bold text-white leading-snug break-words">Aguardando ocorrência para USA...</p>
-                <div id="usa-pending-meta" class="hidden mt-1.5 text-xs text-slate-400 font-medium"></div>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button id="btn-usa-saiu" type="button" class="p-4 rounded-2xl bg-red-600 hover:bg-red-500 active:scale-[0.98] text-white font-black text-lg shadow-lg border-b-4 border-red-950 transition cursor-pointer flex items-center justify-center gap-2"><span>🚨</span> USA Saiu</button>
-              <button id="btn-usa-voltou" type="button" class="p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-black text-lg shadow-lg border-b-4 border-emerald-950 transition cursor-pointer flex items-center justify-center gap-2"><span>✅</span> USA Voltou</button>
-              <button id="btn-usa-pular" type="button" class="p-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-black text-lg shadow-lg border-b-4 border-amber-700 transition cursor-pointer flex items-center justify-center gap-2"><span>⏭️</span> Pular Vez (USA)</button>
-              <button id="btn-usa-registrar" type="button" class="p-4 rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-[0.98] text-white font-black text-base sm:text-lg shadow-lg border-b-4 border-slate-950 transition cursor-pointer flex items-center justify-center gap-2 text-center"><span>📝</span> Registrar Ocorrência (USA)</button>
-            </div>
-            <div class="space-y-2.5 pt-2 border-t border-slate-800">
-              <h3 class="text-lg font-black text-red-200 flex items-center gap-2"><span>🚑</span> Fila USA</h3>
-              <div id="usa-queue-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-            </div>
+  <!-- CONTEÚDO: APENAS TELA DO RÁDIO -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6">
+    <section class="bg-slate-900 border-2 border-amber-500 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-700">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-2"><span>📻</span> Despacho de Ocorrência</h2>
+          <p class="text-sm text-slate-300 mt-1">Selecione o destino (<strong>USA</strong> ou <strong>USB</strong>), aplique ou salve um modelo e envie.</p>
+        </div>
+        <div class="bg-slate-950 border border-slate-700 rounded-xl p-3 shrink-0 space-y-2 min-w-[260px]">
+          <div class="flex items-center justify-between gap-2">
+            <label for="operator-select" class="text-xs font-bold uppercase text-slate-400">Operador no Rádio</label>
+            <button type="button" id="btn-toggle-operators" class="text-xs font-bold text-amber-300 hover:text-amber-200 cursor-pointer">+ Gerenciar</button>
           </div>
-
-          <div class="bg-slate-900 border-2 border-blue-600 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-blue-900/70">
-              <div class="flex items-center gap-2.5">
-                <span class="px-3 py-1 rounded-xl bg-blue-600 text-white font-black text-sm tracking-wide">USB</span>
-                <div>
-                  <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Suporte Básico</h2>
-                  <p class="text-xs font-semibold text-blue-300">Fila independente • USB01, USB02 e USB03</p>
-                </div>
-              </div>
-              <span id="usb-available-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">0 disponível(is)</span>
+          <select id="operator-select" class="bg-slate-800 text-white font-bold text-base rounded-lg px-3 py-2 border border-slate-600 w-full cursor-pointer"></select>
+          <div id="operators-manager-box" class="hidden pt-2 border-t border-slate-800 space-y-2">
+            <div class="flex gap-1.5">
+              <input id="new-operator-input" type="text" placeholder="Novo operador..." class="flex-1 bg-slate-900 text-white text-sm rounded-lg px-2.5 py-1.5 border border-slate-600 outline-none" />
+              <button type="button" id="btn-add-operator" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">Adicionar</button>
             </div>
-            <div class="bg-slate-800 border-2 border-blue-500 rounded-2xl p-4 pulse-usb">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-blue-300">● VTR da Vez (USB)</span>
-                <span id="usb-current-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Disponível</span>
-              </div>
-              <div id="usb-current-code" class="text-4xl sm:text-5xl font-black text-white tracking-tight">USB01</div>
-              <div class="mt-3 bg-slate-950 border border-blue-800/80 rounded-xl p-3.5">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="text-xs font-extrabold uppercase tracking-wider text-blue-400">Ocorrência Pendente (USB)</span>
-                  <button id="btn-clear-usb-pending" type="button" class="hidden text-xs font-bold text-slate-400 hover:text-blue-400 transition cursor-pointer">Limpar</button>
-                </div>
-                <p id="usb-pending-text" class="text-base sm:text-lg font-bold text-white leading-snug break-words">Aguardando ocorrência para USB...</p>
-                <div id="usb-pending-meta" class="hidden mt-1.5 text-xs text-slate-400 font-medium"></div>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button id="btn-usb-saiu" type="button" class="p-4 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-black text-lg shadow-lg border-b-4 border-blue-950 transition cursor-pointer flex items-center justify-center gap-2"><span>🚨</span> USB Saiu</button>
-              <button id="btn-usb-voltou" type="button" class="p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-black text-lg shadow-lg border-b-4 border-emerald-950 transition cursor-pointer flex items-center justify-center gap-2"><span>✅</span> USB Voltou</button>
-              <button id="btn-usb-pular" type="button" class="p-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-black text-lg shadow-lg border-b-4 border-amber-700 transition cursor-pointer flex items-center justify-center gap-2"><span>⏭️</span> Pular Vez (USB)</button>
-              <button id="btn-usb-registrar" type="button" class="p-4 rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-[0.98] text-white font-black text-base sm:text-lg shadow-lg border-b-4 border-slate-950 transition cursor-pointer flex items-center justify-center gap-2 text-center"><span>📝</span> Registrar Ocorrência (USB)</button>
-            </div>
-            <div class="space-y-2.5 pt-2 border-t border-slate-800">
-              <h3 class="text-lg font-black text-blue-200 flex items-center gap-2"><span>🚑</span> Fila USB</h3>
-              <div id="usb-queue-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-            </div>
+            <div id="operators-chips" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
-
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 sm:p-6 shadow-xl">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-3">
-              <h3 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2"><span>📄</span> Área de Ocorrências</h3>
-              <span id="occurrences-count" class="text-xs sm:text-sm font-bold text-slate-200 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">0 registros</span>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" data-filter="ALL" class="filter-btn px-4 py-2 rounded-xl font-black text-sm transition cursor-pointer">Todas</button>
-              <button type="button" data-filter="USA" class="filter-btn px-4 py-2 rounded-xl font-black text-sm transition cursor-pointer">Apenas USA</button>
-              <button type="button" data-filter="USB" class="filter-btn px-4 py-2 rounded-xl font-black text-sm transition cursor-pointer">Apenas USB</button>
-            </div>
-          </div>
-          <div id="occurrences-list" class="space-y-3"></div>
-        </div>
-      </section>
-
-      <section id="view-radio" class="hidden space-y-6">
-        <div class="bg-slate-900 border-2 border-amber-500 rounded-2xl p-4 sm:p-6 shadow-2xl">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-700">
-            <div>
-              <h2 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-2"><span>📻</span> Tela do Rádio Operador</h2>
-              <p class="text-sm sm:text-base text-slate-300 mt-1">Escolha o destino (<strong>USA</strong> ou <strong>USB</strong>), use ou salve uma pré-ocorrência e envie.</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-700 rounded-xl p-3 shrink-0 space-y-2 min-w-[260px]">
-              <div class="flex items-center justify-between gap-2">
-                <label for="operator-select" class="text-xs font-bold uppercase text-slate-400">Operador no Rádio</label>
-                <button type="button" id="btn-toggle-operators" class="text-xs font-bold text-amber-300 hover:text-amber-200 cursor-pointer">+ Gerenciar</button>
-              </div>
-              <select id="operator-select" class="bg-slate-800 text-white font-bold text-base rounded-lg px-3 py-2 border border-slate-600 w-full cursor-pointer"></select>
-              <div id="operators-manager-box" class="hidden pt-2 border-t border-slate-800 space-y-2">
-                <div class="flex gap-1.5">
-                  <input id="new-operator-input" type="text" placeholder="Novo operador..." class="flex-1 bg-slate-900 text-white text-sm rounded-lg px-2.5 py-1.5 border border-slate-600 outline-none" />
-                  <button type="button" id="btn-add-operator" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">Adicionar</button>
-                </div>
-                <div id="operators-chips" class="flex flex-wrap gap-1.5"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <span class="block text-sm font-black uppercase tracking-wider text-amber-300 mb-2">1. Selecione o Destino da Ocorrência:</span>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button type="button" id="btn-target-usa" class="p-4 sm:p-5 rounded-2xl font-black text-lg sm:text-xl transition cursor-pointer flex items-center justify-center gap-2 border-2"><span>🔴</span> Enviar para USA (Avançado)</button>
-              <button type="button" id="btn-target-usb" class="p-4 sm:p-5 rounded-2xl font-black text-lg sm:text-xl transition cursor-pointer flex items-center justify-center gap-2 border-2"><span>🔵</span> Enviar para USB (Básico)</button>
-            </div>
-          </div>
-
-          <div id="radio-preview-box" class="mt-4 rounded-xl p-4 border-2 flex flex-wrap items-center justify-between gap-3 bg-slate-950">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Destino Selecionado • Próxima VTR na Fila</span>
-              <div class="flex items-center gap-3 mt-1">
-                <span id="radio-next-vtr-code" class="text-3xl sm:text-4xl font-black text-white">USA 01</span>
-                <span id="radio-next-vtr-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black uppercase bg-red-600 text-white">USA</span>
-              </div>
-            </div>
-            <div class="text-right">
-              <span class="text-xs font-bold text-slate-400 uppercase block">Disponíveis na fila</span>
-              <span id="radio-target-available-count" class="text-2xl font-black text-emerald-400">0</span>
-            </div>
-          </div>
-
-          <!-- CAIXA DE PRÉ-OCORRÊNCIAS (COM SALVAMENTO PERMANENTE) -->
-          <div class="mt-5 bg-slate-950 border border-slate-700 rounded-2xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="preset-select" class="text-sm font-black uppercase tracking-wider text-amber-300">
-                ⚡ Pré-ocorrências Rápidas
-              </label>
-              <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-                <button type="button" id="btn-preset-mode-replace" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 cursor-pointer">Substituir</button>
-                <button type="button" id="btn-preset-mode-append" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer">Acrescentar</button>
-                <button type="button" id="btn-toggle-presets-manager" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30 cursor-pointer">+ Salvar Nova</button>
-              </div>
-            </div>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <select id="preset-select" class="flex-1 bg-slate-900 text-white font-semibold text-sm sm:text-base rounded-xl px-3.5 py-2.5 border border-slate-600 cursor-pointer">
-                <option value="">Selecione um modelo de ocorrência...</option>
-              </select>
-              <button type="button" id="btn-apply-preset" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer shrink-0">Aplicar Texto</button>
-            </div>
-
-            <!-- Painel expansível para criar/remover pré-ocorrências -->
-            <div id="presets-manager-box" class="hidden pt-3 border-t border-slate-800 space-y-2.5">
-              <div class="text-xs font-bold text-slate-300">
-                Nova pré-ocorrência para <span id="preset-manager-target-label" class="text-amber-300 font-black">USA</span> (fica salva para todos os operadores):
-              </div>
-              <input id="new-preset-label" type="text" placeholder="Título curto (ex.: Queda de escada)" class="w-full bg-slate-900 text-white text-sm rounded-lg px-3 py-2 border border-slate-600 outline-none" />
-              <textarea id="new-preset-text" rows="2" placeholder="Texto base que será inserido no campo de ocorrência..." class="w-full bg-slate-900 text-white text-sm rounded-lg px-3 py-2 border border-slate-600 outline-none"></textarea>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="btn-save-new-preset" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">💾 Salvar no Menu</button>
-                <button type="button" id="btn-copy-from-textarea" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Usar texto digitado abaixo</button>
-              </div>
-              <div id="presets-chips" class="flex flex-wrap gap-1.5 pt-1"></div>
-            </div>
-          </div>
-
-          <form id="radio-form" class="mt-5 space-y-4">
-            <div>
-              <label for="radio-occurrence-input" class="block text-base sm:text-lg font-extrabold text-white mb-2">2. Texto da Ocorrência</label>
-              <textarea id="radio-occurrence-input" rows="5" placeholder="Digite ou cole aqui o texto da ocorrência..." class="w-full rounded-2xl bg-slate-950 border-2 border-slate-600 focus:border-amber-400 text-white text-lg sm:text-xl font-medium p-4 outline-none transition"></textarea>
-            </div>
-            <div class="flex flex-col sm:flex-row gap-3 pt-2">
-              <button type="submit" id="btn-radio-submit" class="flex-1 p-5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-xl sm:text-2xl shadow-xl border-b-4 border-red-950 transition cursor-pointer flex items-center justify-center gap-3"><span>📤</span> Enviar Ocorrência</button>
-              <button type="button" id="btn-radio-clear" class="px-6 py-4 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg border-b-4 border-slate-950 transition cursor-pointer">Limpar</button>
-            </div>
-          </form>
-
-          <div class="mt-6 pt-5 border-t border-slate-700">
-            <h3 class="text-lg font-black text-white mb-3">Últimos Envios do Rádio</h3>
-            <div id="radio-recent-list" class="space-y-2.5"></div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <footer class="bg-slate-950 border-t border-slate-800 py-3 px-4 text-center text-xs sm:text-sm text-slate-400">
-    SAMU 192 Regional Sousa (PB) • Desktop / Rádio Operador • Sincronizado com o Painel TV (<span class="font-semibold text-slate-300">?modo=tv</span>).
-  </footer>
-
-  <!-- Modais -->
-  <div id="modal-return" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="modal-return-box" class="bg-slate-900 border-2 border-emerald-500 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between gap-3 mb-4">
-        <h3 id="modal-return-title" class="text-xl sm:text-2xl font-black text-white">✅ Registrar Retorno</h3>
-        <button type="button" data-close-modal="modal-return" class="w-10 h-10 rounded-xl bg-slate-800 text-white font-black text-xl cursor-pointer">×</button>
       </div>
-      <p id="modal-return-subtitle" class="text-sm sm:text-base text-slate-300 mb-4"></p>
-      <div id="modal-return-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
-      <div class="mt-5 flex justify-end"><button type="button" data-close-modal="modal-return" class="px-5 py-3 rounded-xl bg-slate-700 text-white font-bold cursor-pointer">Fechar</button></div>
-    </div>
-  </div>
 
-  <div id="modal-occurrence" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="modal-occurrence-box" class="bg-slate-900 border-2 border-blue-500 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between gap-3 mb-4">
-        <h3 id="modal-occurrence-title" class="text-xl sm:text-2xl font-black text-white">📝 Registrar Ocorrência</h3>
-        <button type="button" data-close-modal="modal-occurrence" class="w-10 h-10 rounded-xl bg-slate-800 text-white font-black text-xl cursor-pointer">×</button>
+      <!-- 1. DESTINO -->
+      <div>
+        <span class="block text-sm font-black uppercase tracking-wider text-amber-300 mb-2">1. Selecione o Destino da Ocorrência:</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="btn-target-usa" class="p-4 sm:p-5 rounded-2xl font-black text-lg sm:text-xl transition cursor-pointer flex items-center justify-center gap-2 border-2"><span>🔴</span> Enviar para USA (Avançado)</button>
+          <button type="button" id="btn-target-usb" class="p-4 sm:p-5 rounded-2xl font-black text-lg sm:text-xl transition cursor-pointer flex items-center justify-center gap-2 border-2"><span>🔵</span> Enviar para USB (Básico)</button>
+        </div>
       </div>
-      <form id="modal-occurrence-form" class="space-y-4">
-        <textarea id="modal-occurrence-text" rows="4" required placeholder="Digite ou cole a descrição da ocorrência..." class="w-full rounded-xl bg-slate-950 border-2 border-slate-600 text-white text-lg p-3.5 outline-none"></textarea>
-        <label class="flex items-center gap-3 bg-slate-950 border border-slate-700 rounded-xl p-3 cursor-pointer">
-          <input id="modal-dispatch-now" type="checkbox" class="w-5 h-5 accent-emerald-500 cursor-pointer" />
-          <span class="text-sm sm:text-base font-bold text-slate-100">Já dar saída imediata na VTR da vez (<span id="modal-next-vtr-label" class="text-amber-400">USA 01</span>)</span>
-        </label>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" data-close-modal="modal-occurrence" class="px-5 py-3 rounded-xl bg-slate-700 text-white font-bold cursor-pointer">Cancelar</button>
-          <button type="submit" id="modal-occurrence-submit" class="px-6 py-3 rounded-xl bg-blue-600 text-white font-black cursor-pointer">Salvar Ocorrência</button>
+
+      <!-- PRÉVIA DA FILA -->
+      <div id="radio-preview-box" class="rounded-xl p-4 border-2 flex flex-wrap items-center justify-between gap-3 bg-slate-950">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Destino Selecionado • Próxima VTR na Fila</span>
+          <div class="flex items-center gap-3 mt-1">
+            <span id="radio-next-vtr-code" class="text-3xl sm:text-4xl font-black text-white">USA 01</span>
+            <span id="radio-next-vtr-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black uppercase bg-red-600 text-white">USA</span>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="text-xs font-bold text-slate-400 uppercase block">Disponíveis na fila</span>
+          <span id="radio-target-available-count" class="text-2xl font-black text-emerald-400">0</span>
+        </div>
+      </div>
+
+      <!-- PRÉ-OCORRÊNCIAS -->
+      <div class="bg-slate-950 border border-slate-700 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="preset-select" class="text-sm font-black uppercase tracking-wider text-amber-300">⚡ Pré-ocorrências Rápidas</label>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <button type="button" id="btn-preset-mode-replace" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 cursor-pointer">Substituir</button>
+            <button type="button" id="btn-preset-mode-append" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer">Acrescentar</button>
+            <button type="button" id="btn-toggle-presets-manager" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30 cursor-pointer">+ Salvar Nova</button>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="preset-select" class="flex-1 bg-slate-900 text-white font-semibold text-sm sm:text-base rounded-xl px-3.5 py-2.5 border border-slate-600 cursor-pointer">
+            <option value="">Selecione um modelo de ocorrência...</option>
+          </select>
+          <button type="button" id="btn-apply-preset" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer shrink-0">Aplicar Texto</button>
+        </div>
+
+        <div id="presets-manager-box" class="hidden pt-3 border-t border-slate-800 space-y-2.5">
+          <div class="text-xs font-bold text-slate-300">
+            Nova pré-ocorrência para <span id="preset-manager-target-label" class="text-amber-300 font-black">USA</span>:
+          </div>
+          <input id="new-preset-label" type="text" placeholder="Título curto (ex.: Queda de escada)" class="w-full bg-slate-900 text-white text-sm rounded-lg px-3 py-2 border border-slate-600 outline-none" />
+          <textarea id="new-preset-text" rows="2" placeholder="Texto base que será inserido no campo de ocorrência..." class="w-full bg-slate-900 text-white text-sm rounded-lg px-3 py-2 border border-slate-600 outline-none"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-save-new-preset" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">💾 Salvar no Menu</button>
+            <button type="button" id="btn-copy-from-textarea" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Usar texto digitado abaixo</button>
+          </div>
+          <div id="presets-chips" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- 2. TEXTO E ENVIO -->
+      <form id="radio-form" class="space-y-4">
+        <div>
+          <label for="radio-occurrence-input" class="block text-base sm:text-lg font-extrabold text-white mb-2">2. Texto da Ocorrência</label>
+          <textarea id="radio-occurrence-input" rows="5" placeholder="Digite ou cole aqui o texto da ocorrência..." class="w-full rounded-2xl bg-slate-950 border-2 border-slate-600 focus:border-amber-400 text-white text-lg sm:text-xl font-medium p-4 outline-none transition"></textarea>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button type="submit" id="btn-radio-submit" class="flex-1 p-5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-xl sm:text-2xl shadow-xl border-b-4 border-red-950 transition cursor-pointer flex items-center justify-center gap-3"><span>📤</span> Enviar Ocorrência</button>
+          <button type="button" id="btn-radio-clear" class="px-6 py-4 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg border-b-4 border-slate-950 transition cursor-pointer">Limpar</button>
         </div>
       </form>
-    </div>
-  </div>
 
-  <!-- MODAL RESET COM PROTEÇÃO DUPLA -->
-  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-red-500 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
-      <h3 class="text-xl font-black text-white">⚠️ Resetar Dados Operacionais?</h3>
-      <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-        Isso restaura as filas iniciais (<strong>USA 01 / USA02</strong> e <strong>USB01 / USB02 / USB03</strong>) e sobrescreve a aba <strong>Ocorrencias</strong> na planilha. Os operadores e pré-ocorrências salvas são mantidos.
-      </p>
-      <div>
-        <label for="reset-confirm-input" class="block text-xs font-black uppercase tracking-wider text-amber-300 mb-1.5">
-          Digite RESETAR para confirmar
-        </label>
-        <input id="reset-confirm-input" type="text" placeholder="RESETAR" autocomplete="off" class="w-full rounded-xl bg-slate-950 border-2 border-slate-600 focus:border-red-500 text-white font-bold p-3 outline-none" />
+      <!-- ÚLTIMOS ENVIOS -->
+      <div class="pt-5 border-t border-slate-700">
+        <h3 class="text-lg font-black text-white mb-3">Últimos Envios do Rádio</h3>
+        <div id="radio-recent-list" class="space-y-2.5"></div>
       </div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" data-close-modal="modal-reset" class="px-5 py-2.5 rounded-xl bg-slate-700 text-white font-bold cursor-pointer">Cancelar</button>
-        <button type="button" id="btn-confirm-reset" disabled class="px-5 py-2.5 rounded-xl bg-red-600 text-white font-black opacity-40 cursor-not-allowed transition">Confirmar Reset</button>
-      </div>
+    </section>
+  </main>
+
+  <footer class="bg-[#050d1a] border-t border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-400">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span>AP STORE - DESENVOLVIMENTO DE SISTEMAS</span>
+      <span class="text-slate-600">•</span>
+      <span class="text-slate-200 font-semibold">CONTATO: 83 986394999</span>
     </div>
-  </div>
+    <span>PWA Rádio Operador • GitHub Pages</span>
+  </footer>
 
   <script>
-    const LOGO_SAMU_192_URL = 'https://script.google.com/macros/s/AKfycbzMAlqHDlEM6_74mfZRlLmUk8g8Apop56tQaoY5cQI0hu0XbdZvZAhKTDqLiSdbaz-r3w/exec?modo=radio';
-    const STORAGE_KEY = 'samu_sousa_vtrs_v4_presets';
-    const DEFAULT_OPERATORS = ['J. Ferreira', 'Jessean Carlos', 'Veronildo'];
+    // Cole aqui a URL /exec do seu Web App do Google Apps Script para sincronizar celular e PC
+    const WEBAPP_API_URL = '';
 
+    const STORAGE_KEY = 'samu_sousa_radio_pwa_v2';
+    const DEFAULT_OPERATORS = ['J. Ferreira', 'Jessean Carlos', 'Veronildo'];
     const DEFAULT_PRESETS = {
       USA: [
         { label: 'Dor torácica / IAM suspeito', text: 'Suspeita de IAM / dor torácica intensa. Paciente com sinais vitais/ECG em avaliação. Local: ' },
@@ -346,146 +188,96 @@
       ]
     };
 
-    let modalOccurrenceType = 'USA', isSavingRemote = false, returnSequenceCounter = Date.now(), presetMode = 'replace';
+    let presetMode = 'replace';
     let lastPresetsSignature = '';
-
-    function initLogo() {
-      const img = document.getElementById('samu-logo-img'), fb = document.getElementById('samu-logo-fallback');
-      if (!LOGO_SAMU_192_URL) return;
-      img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
-      img.onerror = () => { img.classList.add('hidden'); fb.classList.remove('hidden'); };
-      img.src = LOGO_SAMU_192_URL;
-    }
-    function formatTimeNow() { return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
-    function formatDateNow() { return new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
-    function formatShortTimeNow() { return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
-    function escapeHtml(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    let deferredInstallPrompt = null;
 
     function cloneDefaultPresets() {
-      return {
-        USA: DEFAULT_PRESETS.USA.map(p => ({ ...p })),
-        USB: DEFAULT_PRESETS.USB.map(p => ({ ...p }))
-      };
+      return { USA: DEFAULT_PRESETS.USA.map(p => ({ ...p })), USB: DEFAULT_PRESETS.USB.map(p => ({ ...p })) };
     }
-
     function ensurePresetsObject(p) {
-      if (p && typeof p === 'object' && Array.isArray(p.USA) && Array.isArray(p.USB)) {
-        return p;
-      }
-      return cloneDefaultPresets();
+      return (p && typeof p === 'object' && Array.isArray(p.USA) && Array.isArray(p.USB)) ? p : cloneDefaultPresets();
     }
-
-    function getInitialState() {
-      return {
-        activeTab: 'dashboard', operator: 'J. Ferreira', operators: [...DEFAULT_OPERATORS], presets: cloneDefaultPresets(), radioTarget: 'USA', occurrenceFilter: 'ALL',
-        usaQueue: [{ id: 'USA 01', type: 'USA', status: 'disponivel', returnSeq: 0 }, { id: 'USA02', type: 'USA', status: 'em_ocorrencia', returnSeq: null }],
-        usbQueue: [{ id: 'USB01', type: 'USB', status: 'disponivel', returnSeq: 0 }, { id: 'USB02', type: 'USB', status: 'disponivel', returnSeq: 0 }, { id: 'USB03', type: 'USB', status: 'disponivel', returnSeq: 0 }],
-        pendingUSA: { text: 'Paciente masculino, 64 anos, dor torácica intensa e sudorese no bairro Estação. Solicita suporte avançado.', sentAt: '19:40', sentBy: 'J. Ferreira' },
-        pendingUSB: { text: 'Colisão moto x carro na Av. João de Deus, vítima consciente com escoriações leves.', sentAt: '19:42', sentBy: 'J. Ferreira' },
-        occurrences: [
-          { id: 2002, vtrId: 'USA02', vtrType: 'USA', text: 'Paciente com crise convulsiva prolongada no bairro Gato Preto.', timeOut: '19:18', timeReturn: null, operator: 'Jessean Carlos', status: 'em_andamento' },
-          { id: 2001, vtrId: 'USB01', vtrType: 'USB', text: 'Queda de moto na estrada de São Gonçalo, vítima estável.', timeOut: '18:50', timeReturn: '19:15', operator: 'Veronildo', status: 'finalizada' }
-        ],
-        radioHistory: [
-          { type: 'USB', text: 'Colisão moto x carro na Av. João de Deus, vítima consciente com escoriações leves.', sentAt: '19:42', sentBy: 'J. Ferreira' },
-          { type: 'USA', text: 'Paciente masculino, 64 anos, dor torácica intensa e sudorese no bairro Estação.', sentAt: '19:40', sentBy: 'J. Ferreira' }
-        ]
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function formatShortTimeNow() {
+      return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        usa: 'bg-red-600 border-red-200 text-white',
+        usb: 'bg-blue-600 border-blue-200 text-white',
+        success: 'bg-emerald-600 border-emerald-200 text-white',
+        warning: 'bg-amber-500 border-amber-100 text-slate-950',
+        info: 'bg-slate-700 border-slate-300 text-white'
       };
+      toast.className = `pointer-events-auto border-l-4 rounded-xl px-4 py-3 shadow-2xl font-bold text-sm sm:text-base ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3200);
     }
 
-    function syncSequenceCounterFromState() {
-      const all = [...(state.usaQueue || []), ...(state.usbQueue || [])];
-      const maxSeq = all.reduce((acc, v) => (typeof v.returnSeq === 'number' && v.returnSeq > acc ? v.returnSeq : acc), 0);
-      if (maxSeq >= returnSequenceCounter) returnSequenceCounter = maxSeq + 1;
-    }
-
-    function loadLocalState() {
+    function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getInitialState();
+        if (!raw) return null;
         const p = JSON.parse(raw);
-        if (p && Array.isArray(p.usaQueue) && Array.isArray(p.usbQueue)) {
+        if (p && typeof p === 'object') {
           p.operators = Array.isArray(p.operators) && p.operators.length ? p.operators : [...DEFAULT_OPERATORS];
           p.presets = ensurePresetsObject(p.presets);
           return p;
         }
-        return getInitialState();
-      } catch (e) { return getInitialState(); }
+      } catch (e) {}
+      return null;
     }
 
-    let state = loadLocalState();
-    syncSequenceCounterFromState();
+    let state = loadLocal() || {
+      operator: 'J. Ferreira',
+      operators: [...DEFAULT_OPERATORS],
+      presets: cloneDefaultPresets(),
+      radioTarget: 'USA',
+      usaQueue: [
+        { id: 'USA 01', type: 'USA', status: 'disponivel', returnSeq: 0 },
+        { id: 'USA02', type: 'USA', status: 'em_ocorrencia', returnSeq: null }
+      ],
+      usbQueue: [
+        { id: 'USB01', type: 'USB', status: 'disponivel', returnSeq: 0 },
+        { id: 'USB02', type: 'USB', status: 'disponivel', returnSeq: 0 },
+        { id: 'USB03', type: 'USB', status: 'disponivel', returnSeq: 0 }
+      ],
+      pendingUSA: null,
+      pendingUSB: null,
+      radioHistory: []
+    };
 
-    function saveLocalState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
-    function setSyncStatus(text, ok = true) {
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function setSyncStatus(text, ok = false) {
       const el = document.getElementById('sync-status');
       el.textContent = text;
-      el.className = ok ? 'text-xs font-black px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/40' : 'text-xs font-black px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/40';
+      el.className = ok
+        ? 'text-xs font-black px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
+        : 'text-xs font-black px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/40';
     }
 
-    function pullFromScript() {
-      if (!(window.google && google.script && google.script.run) || isSavingRemote) {
-        if (!(window.google && google.script && google.script.run)) setSyncStatus('Modo Local', false);
-        return;
-      }
-      google.script.run.withSuccessHandler(res => {
-        if (res && res.ok && res.state) {
-          const keepTab = state.activeTab;
-          const keepRadioTarget = state.radioTarget;
-          const keepOperator = state.operator;
-          state = res.state;
-          state.activeTab = keepTab || state.activeTab || 'dashboard';
-          state.radioTarget = keepRadioTarget || state.radioTarget || 'USA';
-          state.operator = keepOperator || state.operator || (state.operators && state.operators[0]) || 'J. Ferreira';
-          state.operators = Array.isArray(state.operators) && state.operators.length ? state.operators : [...DEFAULT_OPERATORS];
-          state.presets = ensurePresetsObject(state.presets);
-          syncSequenceCounterFromState(); saveLocalState(); renderAll(); setSyncStatus('Sincronizado • 5s', true);
+    function getQueueByType(type) {
+      return type === 'USA' ? (state.usaQueue || []) : (state.usbQueue || []);
+    }
+    function getNextAvailableVtr(type) {
+      const q = getQueueByType(type);
+      let best = null, bestSeq = Infinity;
+      q.forEach(v => {
+        if (v.status === 'disponivel') {
+          const seq = typeof v.returnSeq === 'number' ? v.returnSeq : 0;
+          if (seq < bestSeq) { bestSeq = seq; best = v; }
         }
-      }).withFailureHandler(() => setSyncStatus('Sem resposta do script', false)).apiGetState();
-    }
-
-    function pushToScript() {
-      saveLocalState();
-      if (!(window.google && google.script && google.script.run)) { setSyncStatus('Modo Local', false); return; }
-      isSavingRemote = true; setSyncStatus('Salvando...', true);
-      google.script.run.withSuccessHandler(res => {
-        isSavingRemote = false;
-        if (res && res.ok && res.state) {
-          const keepTab = state.activeTab;
-          const keepRadioTarget = state.radioTarget;
-          const keepOperator = state.operator;
-          state = res.state;
-          state.activeTab = keepTab || 'dashboard';
-          state.radioTarget = keepRadioTarget || 'USA';
-          state.operator = keepOperator || (state.operators && state.operators[0]) || 'J. Ferreira';
-          state.operators = Array.isArray(state.operators) && state.operators.length ? state.operators : [...DEFAULT_OPERATORS];
-          state.presets = ensurePresetsObject(state.presets);
-          syncSequenceCounterFromState(); saveLocalState(); renderAll();
-        }
-        setSyncStatus('Sincronizado • 5s', true);
-      }).withFailureHandler(() => { isSavingRemote = false; setSyncStatus('Erro ao salvar', false); }).apiSaveState(state);
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container'), toast = document.createElement('div');
-      const colors = { usa: 'bg-red-600 border-red-200 text-white', usb: 'bg-blue-600 border-blue-200 text-white', success: 'bg-emerald-600 border-emerald-200 text-white', warning: 'bg-amber-500 border-amber-100 text-slate-950', info: 'bg-slate-700 border-slate-300 text-white' };
-      toast.className = `pointer-events-auto border-l-4 rounded-xl px-4 py-3 shadow-2xl font-bold text-sm sm:text-base ${colors[type] || colors.info}`;
-      toast.textContent = message; container.appendChild(toast); setTimeout(() => toast.remove(), 3200);
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-    function getQueueByType(type) { return type === 'USA' ? state.usaQueue : state.usbQueue; }
-
-    function getNextAvailableIndex(type) {
-      const queue = getQueueByType(type); let bestIdx = -1, bestSeq = Infinity;
-      queue.forEach((v, idx) => { if (v.status === 'disponivel') { const seq = typeof v.returnSeq === 'number' ? v.returnSeq : 0; if (seq < bestSeq) { bestSeq = seq; bestIdx = idx; } } });
-      return bestIdx;
-    }
-    function getNextAvailableVtr(type) { const idx = getNextAvailableIndex(type); return idx !== -1 ? getQueueByType(type)[idx] : null; }
-    function getReturnOrderMap(type) {
-      const returned = getQueueByType(type).filter(v => v.status === 'disponivel' && typeof v.returnSeq === 'number' && v.returnSeq > 0).sort((a, b) => a.returnSeq - b.returnSeq);
-      const map = {}; returned.forEach((v, i) => { map[v.id] = i + 1; }); return map;
+      });
+      return best;
     }
 
     function renderOperators() {
@@ -493,17 +285,15 @@
       const select = document.getElementById('operator-select');
       const current = state.operator || list[0];
       const options = list.includes(current) ? list : [current, ...list];
-      const nextHtml = options.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-      if (select.innerHTML !== nextHtml) {
-        select.innerHTML = nextHtml;
-      }
+      const nextHtml = options.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      if (select.innerHTML !== nextHtml) select.innerHTML = nextHtml;
       select.value = current;
 
       const chips = document.getElementById('operators-chips');
-      chips.innerHTML = list.map(name => `
+      chips.innerHTML = list.map(n => `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">
-          ${escapeHtml(name)}
-          ${list.length > 1 ? `<button type="button" data-remove-op="${escapeHtml(name)}" class="text-red-400 hover:text-red-300 font-black cursor-pointer" title="Remover">×</button>` : ''}
+          ${escapeHtml(n)}
+          ${list.length > 1 ? `<button type="button" data-remove-op="${escapeHtml(n)}" class="text-red-400 hover:text-red-300 font-black cursor-pointer">×</button>` : ''}
         </span>
       `).join('');
       chips.querySelectorAll('[data-remove-op]').forEach(btn => {
@@ -511,9 +301,7 @@
           const name = btn.dataset.removeOp;
           state.operators = state.operators.filter(n => n !== name);
           if (state.operator === name) state.operator = state.operators[0] || DEFAULT_OPERATORS[0];
-          renderOperators();
-          pushToScript();
-          showToast(`Operador "${name}" removido.`, 'info');
+          saveLocal(); renderOperators();
         });
       });
     }
@@ -524,11 +312,8 @@
       const items = state.presets[target] || [];
       const select = document.getElementById('preset-select');
       const signature = JSON.stringify({ target, labels: items.map(p => p.label) });
-
       document.getElementById('preset-manager-target-label').textContent = target;
 
-      // Só reconstrói o <select> quando muda o destino (USA/USB) ou a lista de modelos.
-      // Assim o polling de 5s nunca limpa a seleção atual do operador!
       if (signature !== lastPresetsSignature) {
         const prevValue = select.value;
         const prevTarget = lastPresetsSignature ? JSON.parse(lastPresetsSignature).target : target;
@@ -543,7 +328,7 @@
         chips.innerHTML = items.map((p, i) => `
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">
             ${escapeHtml(p.label)}
-            <button type="button" data-remove-preset="${i}" class="text-red-400 hover:text-red-300 font-black cursor-pointer" title="Excluir modelo">×</button>
+            <button type="button" data-remove-preset="${i}" class="text-red-400 hover:text-red-300 font-black cursor-pointer">×</button>
           </span>
         `).join('') || `<span class="text-xs text-slate-400 italic">Nenhum modelo salvo para ${target}.</span>`;
 
@@ -552,24 +337,18 @@
             const idx = Number(btn.dataset.removePreset);
             const curTarget = state.radioTarget === 'USB' ? 'USB' : 'USA';
             state.presets[curTarget].splice(idx, 1);
-            lastPresetsSignature = '';
-            renderPresets();
-            pushToScript();
-            showToast(`Pré-ocorrência removida de ${curTarget}.`, 'info');
+            lastPresetsSignature = ''; saveLocal(); renderPresets();
           });
         });
       }
 
-      const btnReplace = document.getElementById('btn-preset-mode-replace');
-      const btnAppend = document.getElementById('btn-preset-mode-append');
-      btnReplace.className = presetMode === 'replace' ? 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 cursor-pointer' : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer';
-      btnAppend.className = presetMode === 'append' ? 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 cursor-pointer' : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer';
+      document.getElementById('btn-preset-mode-replace').className = presetMode === 'replace' ? 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 cursor-pointer' : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer';
+      document.getElementById('btn-preset-mode-append').className = presetMode === 'append' ? 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 cursor-pointer' : 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer';
     }
 
     function applySelectedPreset() {
       const target = state.radioTarget === 'USB' ? 'USB' : 'USA';
-      const select = document.getElementById('preset-select');
-      const idx = Number(select.value);
+      const idx = Number(document.getElementById('preset-select').value);
       const preset = ((state.presets && state.presets[target]) || [])[idx];
       if (!preset) return showToast('Selecione uma pré-ocorrência na lista.', 'warning');
       const ta = document.getElementById('radio-occurrence-input');
@@ -577,235 +356,149 @@
       ta.focus();
     }
 
-    function renderTabs() {
-      const tab = state.activeTab || 'dashboard', dashboardView = document.getElementById('view-dashboard'), radioView = document.getElementById('view-radio'), mainGrid = document.getElementById('main-grid');
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tab;
-        btn.className = isActive ? 'tab-btn px-5 py-2.5 rounded-xl font-black text-sm sm:text-base transition cursor-pointer flex items-center justify-center gap-2 bg-white text-red-700 shadow-md' : 'tab-btn px-5 py-2.5 rounded-xl font-black text-sm sm:text-base transition cursor-pointer flex items-center justify-center gap-2 bg-slate-800/80 text-slate-100 hover:bg-slate-700';
-      });
-      dashboardView.classList.remove('xl:col-span-8'); radioView.classList.remove('xl:col-span-4');
-      if (tab === 'dashboard') { dashboardView.classList.remove('hidden'); radioView.classList.add('hidden'); mainGrid.className = 'grid grid-cols-1 gap-6'; }
-      else if (tab === 'radio') { dashboardView.classList.add('hidden'); radioView.classList.remove('hidden'); mainGrid.className = 'grid grid-cols-1 gap-6'; }
-      else { dashboardView.classList.remove('hidden'); radioView.classList.remove('hidden'); mainGrid.className = 'grid grid-cols-1 xl:grid-cols-12 gap-6 items-start'; dashboardView.classList.add('xl:col-span-8'); radioView.classList.add('xl:col-span-4'); }
-    }
-
-    function renderColumn(type) {
-      const isUsa = type === 'USA', prefix = isUsa ? 'usa' : 'usb', queue = getQueueByType(type), nextIdx = getNextAvailableIndex(type);
-      const nextVtr = nextIdx !== -1 ? queue[nextIdx] : null, pending = isUsa ? state.pendingUSA : state.pendingUSB;
-      const availableCount = queue.filter(v => v.status === 'disponivel').length, returnOrderMap = getReturnOrderMap(type);
-      document.getElementById(`${prefix}-available-badge`).textContent = `${availableCount} disponível(is)`;
-      const codeEl = document.getElementById(`${prefix}-current-code`), statusEl = document.getElementById(`${prefix}-current-status`);
-      const btnSaiu = document.getElementById(`btn-${prefix}-saiu`), btnPular = document.getElementById(`btn-${prefix}-pular`);
-      if (nextVtr) {
-        codeEl.textContent = nextVtr.id; statusEl.textContent = 'Disponível';
-        statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        btnSaiu.disabled = btnPular.disabled = false; btnSaiu.classList.remove('opacity-50', 'cursor-not-allowed'); btnPular.classList.remove('opacity-50', 'cursor-not-allowed');
-      } else {
-        codeEl.textContent = `SEM ${type}`; statusEl.textContent = 'Todas em ocorrência';
-        statusEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-        btnSaiu.disabled = btnPular.disabled = true; btnSaiu.classList.add('opacity-50', 'cursor-not-allowed'); btnPular.classList.add('opacity-50', 'cursor-not-allowed');
-      }
-      const pendingTextEl = document.getElementById(`${prefix}-pending-text`), pendingMetaEl = document.getElementById(`${prefix}-pending-meta`), clearBtn = document.getElementById(`btn-clear-${prefix}-pending`);
-      if (pending && pending.text) {
-        pendingTextEl.textContent = pending.text; pendingTextEl.className = 'text-base sm:text-lg font-bold text-white leading-snug break-words';
-        pendingMetaEl.textContent = `Enviada às ${pending.sentAt} por ${pending.sentBy}`; pendingMetaEl.classList.remove('hidden'); clearBtn.classList.remove('hidden');
-      } else {
-        pendingTextEl.textContent = `Aguardando ocorrência para ${type}...`; pendingTextEl.className = 'text-base sm:text-lg font-medium text-slate-400 italic';
-        pendingMetaEl.classList.add('hidden'); clearBtn.classList.add('hidden');
-      }
-      const listEl = document.getElementById(`${prefix}-queue-list`); listEl.innerHTML = '';
-      queue.forEach((vtr, idx) => {
-        const isAvailable = vtr.status === 'disponivel', isNext = idx === nextIdx, returnPos = returnOrderMap[vtr.id], card = document.createElement('div');
-        card.className = `rounded-2xl p-3.5 border-2 flex flex-col justify-between gap-2.5 ${isNext ? (isUsa ? 'bg-red-950/50 border-red-400 shadow-lg' : 'bg-blue-950/50 border-blue-400 shadow-lg') : isAvailable ? 'bg-slate-800/80 border-slate-700' : 'bg-slate-950 border-amber-500/70'}`;
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-1.5 mb-1.5 flex-wrap">
-              <span class="text-xs font-black px-2 py-0.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">${idx + 1}º</span>
-              <div class="flex items-center gap-1">
-                ${returnPos ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">${returnPos}º a voltar</span>` : ''}
-                ${isNext ? `<span class="text-[11px] font-black uppercase ${isUsa ? 'text-red-300' : 'text-blue-300'}">DA VEZ</span>` : ''}
-              </div>
-            </div>
-            <div class="text-2xl font-black text-white tracking-tight">${escapeHtml(vtr.id)}</div>
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700/70">
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isAvailable ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${isAvailable ? '● Livre' : '● Em atendimento'}</span>
-            ${!isAvailable ? `<button type="button" data-return-type="${type}" data-return-id="${escapeHtml(vtr.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer">Voltou</button>` : ''}
-          </div>`;
-        listEl.appendChild(card);
-      });
-      listEl.querySelectorAll('[data-return-id]').forEach(btn => btn.addEventListener('click', () => returnVtr(btn.dataset.returnType, btn.dataset.returnId)));
-    }
-
-    function renderOccurrences() {
-      const filter = state.occurrenceFilter || 'ALL';
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        const active = btn.dataset.filter === filter;
-        btn.className = 'filter-btn px-4 py-2 rounded-xl font-black text-sm transition cursor-pointer ' + (active ? (filter === 'USA' ? 'bg-red-600 text-white' : filter === 'USB' ? 'bg-blue-600 text-white' : 'bg-white text-slate-950') : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
-      });
-      const filtered = filter === 'ALL' ? state.occurrences : state.occurrences.filter(o => o.vtrType === filter);
-      document.getElementById('occurrences-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'registro' : 'registros'}`;
-      const listEl = document.getElementById('occurrences-list');
-      listEl.innerHTML = filtered.length ? '' : `<div class="text-center py-8 text-slate-400 font-semibold">Nenhuma ocorrência encontrada para este filtro.</div>`;
-      filtered.forEach(occ => {
-        const isUsa = occ.vtrType === 'USA', isRunning = occ.status === 'em_andamento', card = document.createElement('div');
-        card.className = `rounded-2xl p-4 bg-slate-950/90 border border-slate-800 border-l-4 ${isUsa ? 'border-l-red-500' : 'border-l-blue-500'}`;
-        card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div class="flex flex-wrap items-center gap-2"><span class="px-2.5 py-1 rounded-lg font-black text-xs sm:text-sm ${isUsa ? 'bg-red-600 text-white' : 'bg-blue-600 text-white'}">${escapeHtml(occ.vtrType)} • ${escapeHtml(occ.vtrId)}</span><span class="text-xs font-bold px-2.5 py-1 rounded-full ${isRunning ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">${isRunning ? 'Em andamento' : 'Finalizada'}</span></div><div class="text-xs sm:text-sm font-semibold text-slate-400">Saída: <span class="text-slate-200 font-bold">${escapeHtml(occ.timeOut)}</span>${occ.timeReturn ? ` • Retorno: <span class="text-emerald-300 font-bold">${escapeHtml(occ.timeReturn)}</span>` : ''}${occ.operator ? ` • Rádio: <span class="text-slate-200">${escapeHtml(occ.operator)}</span>` : ''}</div></div><p class="text-base sm:text-lg font-semibold text-slate-100 leading-snug break-words">${escapeHtml(occ.text)}</p>`;
-        listEl.appendChild(card);
-      });
-    }
-
     function renderRadio() {
-      const target = state.radioTarget === 'USB' ? 'USB' : 'USA', isUsa = target === 'USA';
-      const btnUsa = document.getElementById('btn-target-usa'), btnUsb = document.getElementById('btn-target-usb'), previewBox = document.getElementById('radio-preview-box'), submitBtn = document.getElementById('btn-radio-submit');
-      renderOperators();
-      renderPresets();
+      const target = state.radioTarget === 'USB' ? 'USB' : 'USA';
+      const isUsa = target === 'USA';
+      const btnUsa = document.getElementById('btn-target-usa');
+      const btnUsb = document.getElementById('btn-target-usb');
+      const previewBox = document.getElementById('radio-preview-box');
+      const submitBtn = document.getElementById('btn-radio-submit');
+      renderOperators(); renderPresets();
+
       if (isUsa) {
         btnUsa.className = 'p-4 sm:p-5 rounded-2xl font-black text-lg sm:text-xl cursor-pointer flex items-center justify-center gap-2 border-2 bg-red-600 border-red-300 text-white';
         btnUsb.className = 'p-4 sm:p-5 rounded-2xl font-black text-lg sm:text-xl cursor-pointer flex items-center justify-center gap-2 border-2 bg-slate-800 border-slate-700 text-slate-300';
-        previewBox.className = 'mt-4 rounded-xl p-4 border-2 border-red-500 flex flex-wrap items-center justify-between gap-3 bg-red-950/25';
+        previewBox.className = 'rounded-xl p-4 border-2 border-red-500 flex flex-wrap items-center justify-between gap-3 bg-red-950/25';
         submitBtn.className = 'flex-1 p-5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-xl sm:text-2xl shadow-xl border-b-4 border-red-950 cursor-pointer flex items-center justify-center gap-3';
         submitBtn.innerHTML = '<span>📤</span> Enviar Ocorrência para USA';
       } else {
         btnUsb.className = 'p-4 sm:p-5 rounded-2xl font-black text-lg sm:text-xl cursor-pointer flex items-center justify-center gap-2 border-2 bg-blue-600 border-blue-300 text-white';
         btnUsa.className = 'p-4 sm:p-5 rounded-2xl font-black text-lg sm:text-xl cursor-pointer flex items-center justify-center gap-2 border-2 bg-slate-800 border-slate-700 text-slate-300';
-        previewBox.className = 'mt-4 rounded-xl p-4 border-2 border-blue-500 flex flex-wrap items-center justify-between gap-3 bg-blue-950/25';
+        previewBox.className = 'rounded-xl p-4 border-2 border-blue-500 flex flex-wrap items-center justify-between gap-3 bg-blue-950/25';
         submitBtn.className = 'flex-1 p-5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xl sm:text-2xl shadow-xl border-b-4 border-blue-950 cursor-pointer flex items-center justify-center gap-3';
         submitBtn.innerHTML = '<span>📤</span> Enviar Ocorrência para USB';
       }
       const nextVtr = getNextAvailableVtr(target);
       document.getElementById('radio-next-vtr-code').textContent = nextVtr ? nextVtr.id : `SEM ${target}`;
       const badge = document.getElementById('radio-next-vtr-badge');
-      badge.textContent = target; badge.className = `px-3 py-1 rounded-full text-xs sm:text-sm font-black uppercase text-white ${isUsa ? 'bg-red-600' : 'bg-blue-600'}`;
+      badge.textContent = target;
+      badge.className = `px-3 py-1 rounded-full text-xs sm:text-sm font-black uppercase text-white ${isUsa ? 'bg-red-600' : 'bg-blue-600'}`;
       document.getElementById('radio-target-available-count').textContent = getQueueByType(target).filter(v => v.status === 'disponivel').length;
-      const recentList = document.getElementById('radio-recent-list');
-      recentList.innerHTML = (state.radioHistory || []).slice(0, 6).map(item => `<div class="bg-slate-950 border border-slate-800 border-l-4 ${item.type === 'USA' ? 'border-l-red-500' : 'border-l-blue-500'} rounded-xl p-3"><div class="flex items-center gap-2 text-xs font-bold mb-1"><span class="px-2 py-0.5 rounded-md text-white font-black ${item.type === 'USA' ? 'bg-red-600' : 'bg-blue-600'}">${escapeHtml(item.type)}</span><span class="text-slate-400">${escapeHtml(item.sentAt)} • ${escapeHtml(item.sentBy)}</span></div><div class="text-sm sm:text-base text-slate-200 font-medium break-words">${escapeHtml(item.text)}</div></div>`).join('') || `<div class="text-sm text-slate-400 italic">Nenhum envio recente.</div>`;
+      document.getElementById('radio-recent-list').innerHTML = (state.radioHistory || []).slice(0, 6).map(item => `
+        <div class="bg-slate-950 border border-slate-800 border-l-4 ${item.type === 'USA' ? 'border-l-red-500' : 'border-l-blue-500'} rounded-xl p-3">
+          <div class="flex items-center gap-2 text-xs font-bold mb-1">
+            <span class="px-2 py-0.5 rounded-md text-white font-black ${item.type === 'USA' ? 'bg-red-600' : 'bg-blue-600'}">${escapeHtml(item.type)}</span>
+            <span class="text-slate-400">${escapeHtml(item.sentAt)} • ${escapeHtml(item.sentBy)}</span>
+          </div>
+          <div class="text-sm sm:text-base text-slate-200 font-medium break-words">${escapeHtml(item.text)}</div>
+        </div>
+      `).join('') || `<div class="text-sm text-slate-400 italic">Nenhum envio recente.</div>`;
     }
 
-    function renderAll() { renderTabs(); renderColumn('USA'); renderColumn('USB'); renderOccurrences(); renderRadio(); }
-
-    function dispatchVtr(type) {
-      const queue = getQueueByType(type), idx = getNextAvailableIndex(type);
-      if (idx === -1) return showToast(`Nenhuma VTR ${type} disponível no momento!`, 'warning');
-      const [vtr] = queue.splice(idx, 1); vtr.status = 'em_ocorrencia'; vtr.returnSeq = null; queue.push(vtr);
-      const key = type === 'USA' ? 'pendingUSA' : 'pendingUSB';
-      const text = (state[key] && state[key].text) || `Saída operacional ${type} registrada sem descrição prévia.`;
-      state.occurrences.unshift({ id: Date.now(), vtrId: vtr.id, vtrType: type, text, timeOut: formatShortTimeNow(), timeReturn: null, operator: state.operator, status: 'em_andamento' });
-      state[key] = null; renderAll(); pushToScript(); showToast(`🚨 ${vtr.id} saiu e foi para o final da Fila ${type}!`, type === 'USA' ? 'usa' : 'usb');
+    async function pullExternalApi() {
+      if (!WEBAPP_API_URL) { setSyncStatus('Modo Local', false); return; }
+      try {
+        const sep = WEBAPP_API_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${WEBAPP_API_URL}${sep}api=1&_t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok && data.state) {
+          const keepTarget = state.radioTarget;
+          const keepOp = state.operator;
+          const keepPresets = state.presets;
+          state = {
+            ...data.state,
+            radioTarget: keepTarget,
+            operator: keepOp,
+            presets: ensurePresetsObject(keepPresets)
+          };
+          saveLocal(); renderRadio(); setSyncStatus('Planilha • 5s', true);
+        }
+      } catch (e) { setSyncStatus('Sem API (Local)', false); }
     }
 
-    function skipVtr(type) {
-      const queue = getQueueByType(type), idx = getNextAvailableIndex(type);
-      if (idx === -1) return showToast(`Nenhuma VTR ${type} disponível para pular vez.`, 'warning');
-      const [vtr] = queue.splice(idx, 1); returnSequenceCounter += 1; vtr.returnSeq = returnSequenceCounter; queue.push(vtr);
-      renderAll(); pushToScript(); showToast(`⏭️ ${vtr.id} pulou a vez na Fila ${type}.`, 'warning');
+    async function postRadioToSheet(payload) {
+      if (!WEBAPP_API_URL) return false;
+      try {
+        const res = await fetch(WEBAPP_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.ok && data.state) {
+          const keepTarget = state.radioTarget;
+          const keepOp = state.operator;
+          state = { ...data.state, radioTarget: keepTarget, operator: keepOp };
+          saveLocal(); renderRadio(); setSyncStatus('Salvo na planilha', true);
+          return true;
+        }
+      } catch (e) {
+        setSyncStatus('Pendente (offline)', false);
+      }
+      return false;
     }
 
-    function returnVtr(type, vtrId) {
-      const queue = getQueueByType(type), vtr = queue.find(v => v.id === vtrId);
-      if (!vtr) return;
-      returnSequenceCounter += 1; vtr.status = 'disponivel'; vtr.returnSeq = returnSequenceCounter;
-      const idx = queue.indexOf(vtr); if (idx !== -1) { queue.splice(idx, 1); queue.push(vtr); }
-      const activeOcc = state.occurrences.find(o => o.vtrId === vtrId && o.vtrType === type && o.status === 'em_andamento');
-      if (activeOcc) { activeOcc.status = 'finalizada'; activeOcc.timeReturn = formatShortTimeNow(); }
-      renderAll(); pushToScript(); showToast(`✅ ${vtr.id} retornou e entrou na fila de espera da ${type}!`, 'success');
-    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('btn-install-app').classList.remove('hidden');
+    });
 
-    function openReturnModal(type) {
-      const isUsa = type === 'USA', busy = getQueueByType(type).filter(v => v.status === 'em_ocorrencia');
-      document.getElementById('modal-return-title').textContent = `✅ Retorno de VTR (${type})`;
-      document.getElementById('modal-return-subtitle').innerHTML = `Selecione a viatura <strong>${type}</strong> que retornou para a fila:`;
-      const list = document.getElementById('modal-return-list');
-      list.innerHTML = busy.length ? '' : `<div class="bg-slate-950 border border-slate-700 rounded-xl p-4 text-center text-slate-300 font-semibold">Todas as VTRs ${type} já estão disponíveis!</div>`;
-      busy.forEach(vtr => {
-        const btn = document.createElement('button'); btn.type = 'button';
-        btn.className = 'w-full flex items-center justify-between p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 cursor-pointer';
-        btn.innerHTML = `<div class="flex items-center gap-3"><span class="px-2.5 py-1 rounded-lg font-black text-sm text-white ${isUsa ? 'bg-red-600' : 'bg-blue-600'}">${type}</span><span class="text-2xl font-black text-white">${escapeHtml(vtr.id)}</span></div><span class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-sm">Confirmar</span>`;
-        btn.addEventListener('click', () => { returnVtr(type, vtr.id); closeModal('modal-return'); }); list.appendChild(btn);
-      });
-      openModal('modal-return');
-    }
-
-    function openOccurrenceModal(type) {
-      modalOccurrenceType = type; const nextVtr = getNextAvailableVtr(type);
-      document.getElementById('modal-occurrence-title').textContent = `📝 Registrar Ocorrência (${type})`;
-      document.getElementById('modal-next-vtr-label').textContent = nextVtr ? nextVtr.id : `Sem ${type} disponível`;
-      document.getElementById('modal-occurrence-text').value = ''; document.getElementById('modal-dispatch-now').checked = false;
-      openModal('modal-occurrence');
-    }
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      document.getElementById('btn-install-app').classList.add('hidden');
+      showToast('Aplicativo instalado com sucesso!', 'success');
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
-      initLogo();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      document.getElementById('btn-install-app').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById('btn-install-app').classList.add('hidden');
+      });
+
       const clockEl = document.getElementById('live-clock'), dateEl = document.getElementById('live-date');
-      const tick = () => { clockEl.textContent = formatTimeNow(); dateEl.textContent = formatDateNow(); };
-      tick(); setInterval(tick, 1000); renderAll(); pullFromScript(); setInterval(pullFromScript, 5000);
+      const tick = () => {
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        dateEl.textContent = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      };
+      tick(); setInterval(tick, 1000); renderRadio();
+      pullExternalApi(); setInterval(pullExternalApi, 5000);
 
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; saveLocalState(); renderTabs(); }));
-      document.getElementById('btn-usa-saiu').addEventListener('click', () => dispatchVtr('USA'));
-      document.getElementById('btn-usa-voltou').addEventListener('click', () => openReturnModal('USA'));
-      document.getElementById('btn-usa-pular').addEventListener('click', () => skipVtr('USA'));
-      document.getElementById('btn-usa-registrar').addEventListener('click', () => openOccurrenceModal('USA'));
-      document.getElementById('btn-clear-usa-pending').addEventListener('click', () => { state.pendingUSA = null; renderColumn('USA'); pushToScript(); });
-
-      document.getElementById('btn-usb-saiu').addEventListener('click', () => dispatchVtr('USB'));
-      document.getElementById('btn-usb-voltou').addEventListener('click', () => openReturnModal('USB'));
-      document.getElementById('btn-usb-pular').addEventListener('click', () => skipVtr('USB'));
-      document.getElementById('btn-usb-registrar').addEventListener('click', () => openOccurrenceModal('USB'));
-      document.getElementById('btn-clear-usb-pending').addEventListener('click', () => { state.pendingUSB = null; renderColumn('USB'); pushToScript(); });
-
-      document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => { state.occurrenceFilter = btn.dataset.filter; saveLocalState(); renderOccurrences(); }));
-      document.getElementById('modal-occurrence-form').addEventListener('submit', e => {
-        e.preventDefault(); const text = document.getElementById('modal-occurrence-text').value.trim(); if (!text) return;
-        const key = modalOccurrenceType === 'USA' ? 'pendingUSA' : 'pendingUSB';
-        state[key] = { text, sentAt: formatShortTimeNow(), sentBy: state.operator };
-        closeModal('modal-occurrence');
-        if (document.getElementById('modal-dispatch-now').checked) dispatchVtr(modalOccurrenceType); else { renderAll(); pushToScript(); }
-      });
-
-      document.getElementById('operator-select').addEventListener('change', e => { state.operator = e.target.value; saveLocalState(); pushToScript(); });
-      document.getElementById('btn-toggle-operators').addEventListener('click', () => {
-        document.getElementById('operators-manager-box').classList.toggle('hidden');
-      });
+      document.getElementById('operator-select').addEventListener('change', e => { state.operator = e.target.value; saveLocal(); });
+      document.getElementById('btn-toggle-operators').addEventListener('click', () => document.getElementById('operators-manager-box').classList.toggle('hidden'));
       document.getElementById('btn-add-operator').addEventListener('click', () => {
-        const input = document.getElementById('new-operator-input');
-        const name = input.value.trim();
+        const input = document.getElementById('new-operator-input'), name = input.value.trim();
         if (!name) return showToast('Digite o nome do operador.', 'warning');
-        if (!Array.isArray(state.operators)) state.operators = [...DEFAULT_OPERATORS];
         if (!state.operators.includes(name)) state.operators.push(name);
-        state.operator = name;
-        input.value = '';
-        renderOperators();
-        pushToScript();
-        showToast(`Operador "${name}" adicionado.`, 'success');
+        state.operator = name; input.value = ''; saveLocal(); renderOperators();
       });
 
       document.getElementById('btn-preset-mode-replace').addEventListener('click', () => { presetMode = 'replace'; renderPresets(); });
       document.getElementById('btn-preset-mode-append').addEventListener('click', () => { presetMode = 'append'; renderPresets(); });
-      document.getElementById('btn-toggle-presets-manager').addEventListener('click', () => {
-        document.getElementById('presets-manager-box').classList.toggle('hidden');
-      });
+      document.getElementById('btn-toggle-presets-manager').addEventListener('click', () => document.getElementById('presets-manager-box').classList.toggle('hidden'));
       document.getElementById('btn-copy-from-textarea').addEventListener('click', () => {
         const text = document.getElementById('radio-occurrence-input').value.trim();
         if (!text) return showToast('Digite primeiro o texto no campo de ocorrência.', 'warning');
-        document.getElementById('new-preset-text').value = text;
-        document.getElementById('new-preset-label').focus();
+        document.getElementById('new-preset-text').value = text; document.getElementById('new-preset-label').focus();
       });
       document.getElementById('btn-save-new-preset').addEventListener('click', () => {
         const target = state.radioTarget === 'USB' ? 'USB' : 'USA';
-        const labelInput = document.getElementById('new-preset-label');
-        const textInput = document.getElementById('new-preset-text');
-        const label = labelInput.value.trim();
-        const text = textInput.value.trim();
-        if (!label || !text) return showToast('Preencha o título curto e o texto base da pré-ocorrência.', 'warning');
+        const labelEl = document.getElementById('new-preset-label'), textEl = document.getElementById('new-preset-text');
+        const label = labelEl.value.trim(), text = textEl.value.trim();
+        if (!label || !text) return showToast('Preencha o título curto e o texto base.', 'warning');
         state.presets = ensurePresetsObject(state.presets);
         state.presets[target].push({ label, text });
-        labelInput.value = '';
-        textInput.value = '';
-        lastPresetsSignature = '';
-        renderPresets();
+        labelEl.value = ''; textEl.value = ''; lastPresetsSignature = ''; saveLocal(); renderPresets();
         document.getElementById('preset-select').value = String(state.presets[target].length - 1);
-        pushToScript();
-        showToast(`Pré-ocorrência "${label}" salva para ${target}!`, 'success');
+        showToast(`Modelo "${label}" salvo para ${target}!`, 'success');
       });
 
       document.getElementById('preset-select').addEventListener('change', () => {
@@ -813,75 +506,42 @@
       });
       document.getElementById('btn-apply-preset').addEventListener('click', applySelectedPreset);
 
-      document.getElementById('btn-target-usa').addEventListener('click', () => { state.radioTarget = 'USA'; saveLocalState(); renderRadio(); pushToScript(); });
-      document.getElementById('btn-target-usb').addEventListener('click', () => { state.radioTarget = 'USB'; saveLocalState(); renderRadio(); pushToScript(); });
+      document.getElementById('btn-target-usa').addEventListener('click', () => { state.radioTarget = 'USA'; saveLocal(); renderRadio(); });
+      document.getElementById('btn-target-usb').addEventListener('click', () => { state.radioTarget = 'USB'; saveLocal(); renderRadio(); });
       document.getElementById('btn-radio-clear').addEventListener('click', () => {
-        document.getElementById('radio-occurrence-input').value = '';
-        document.getElementById('preset-select').value = '';
+        document.getElementById('radio-occurrence-input').value = ''; document.getElementById('preset-select').value = '';
       });
-      document.getElementById('radio-form').addEventListener('submit', e => {
-        e.preventDefault(); const input = document.getElementById('radio-occurrence-input'), text = input.value.trim();
+
+      document.getElementById('radio-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const input = document.getElementById('radio-occurrence-input');
+        const text = input.value.trim();
         if (!text) return showToast('Digite ou cole o texto da ocorrência antes de enviar.', 'warning');
-        const target = state.radioTarget === 'USB' ? 'USB' : 'USA', entry = { type: target, text, sentAt: formatShortTimeNow(), sentBy: state.operator };
-        if (target === 'USA') state.pendingUSA = { text, sentAt: entry.sentAt, sentBy: entry.sentBy }; else state.pendingUSB = { text, sentAt: entry.sentAt, sentBy: entry.sentBy };
+        const target = state.radioTarget === 'USB' ? 'USB' : 'USA';
+        const entry = { type: target, text, sentAt: formatShortTimeNow(), sentBy: state.operator };
+        if (target === 'USA') state.pendingUSA = { text, sentAt: entry.sentAt, sentBy: entry.sentBy };
+        else state.pendingUSB = { text, sentAt: entry.sentAt, sentBy: entry.sentBy };
         state.radioHistory = [entry, ...(state.radioHistory || [])].slice(0, 12);
-        input.value = '';
-        document.getElementById('preset-select').value = '';
-        renderAll(); pushToScript();
-        showToast(`📤 Ocorrência enviada para VTR da Vez (${target})!`, target === 'USA' ? 'usa' : 'usb');
-      });
+        input.value = ''; document.getElementById('preset-select').value = '';
+        saveLocal(); renderRadio();
 
-      const resetInput = document.getElementById('reset-confirm-input');
-      const confirmResetBtn = document.getElementById('btn-confirm-reset');
-      document.getElementById('btn-open-reset').addEventListener('click', () => {
-        resetInput.value = '';
-        confirmResetBtn.disabled = true;
-        confirmResetBtn.classList.add('opacity-40', 'cursor-not-allowed');
-        openModal('modal-reset');
-      });
-      resetInput.addEventListener('input', () => {
-        const ok = resetInput.value.trim().toUpperCase() === 'RESETAR';
-        confirmResetBtn.disabled = !ok;
-        confirmResetBtn.classList.toggle('opacity-40', !ok);
-        confirmResetBtn.classList.toggle('cursor-not-allowed', !ok);
-      });
-      confirmResetBtn.addEventListener('click', () => {
-        if (resetInput.value.trim().toUpperCase() !== 'RESETAR') return;
-        closeModal('modal-reset');
-        if (window.google && google.script && google.script.run) {
-          isSavingRemote = true;
-          setSyncStatus('Resetando...', true);
-          google.script.run.withSuccessHandler(res => {
-            isSavingRemote = false;
-            if (res && res.ok && res.state) {
-              state = res.state;
-              syncSequenceCounterFromState();
-              saveLocalState();
-              lastPresetsSignature = '';
-              renderAll();
-              showToast('Dados resetados com sucesso.', 'warning');
-            }
-            setSyncStatus('Sincronizado • 5s', true);
-          }).withFailureHandler(() => {
-            isSavingRemote = false;
-            setSyncStatus('Erro ao resetar', false);
-          }).apiResetState('RESETAR');
-        } else {
-          const ops = state.operators && state.operators.length ? [...state.operators] : [...DEFAULT_OPERATORS];
-          const prs = ensurePresetsObject(state.presets);
-          state = getInitialState();
-          state.operators = ops;
-          state.presets = prs;
-          state.operator = ops[0];
-          syncSequenceCounterFromState();
-          lastPresetsSignature = '';
-          renderAll();
-          pushToScript();
-          showToast('Dados resetados (modo local).', 'warning');
+        if (!WEBAPP_API_URL) {
+          showToast(`📤 Ocorrência registrada localmente para ${target}.`, target === 'USA' ? 'usa' : 'usb');
+          return;
         }
+        const ok = await postRadioToSheet({
+          action: 'dispatch_radio',
+          target: target,
+          text: text,
+          operator: state.operator,
+          operators: state.operators,
+          presets: state.presets
+        });
+        showToast(
+          ok ? `📤 Enviado para ${target} e salvo na planilha!` : `⚠️ Salvo local; sem resposta da planilha.`,
+          ok ? (target === 'USA' ? 'usa' : 'usb') : 'warning'
+        );
       });
-
-      document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
     });
   </script>
 </body>
