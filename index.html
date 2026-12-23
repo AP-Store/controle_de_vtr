@@ -245,8 +245,12 @@
     // Cole aqui a URL /exec do seu Web App do Google Apps Script para sincronizar celular e PC
     const WEBAPP_API_URL = 'https://script.google.com/macros/s/AKfycbzMAlqHDlEM6_74mfZRlLmUk8g8Apop56tQaoY5cQI0hu0XbdZvZAhKTDqLiSdbaz-r3w/exec';
 
-    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v5';
+    const STORAGE_KEY = 'samu_sousa_vtr_pwa_v6';
     const DEFAULT_OPERATORS = ['J. Ferreira', 'Jessean Carlos', 'Veronildo'];
+    const FIXED_ORDER = {
+      USA: ['USA 01', 'USA02'],
+      USB: ['USB01', 'USB02', 'USB03']
+    };
     const DEFAULT_PRESETS = {
       USA: [
         { label: 'Dor torácica / IAM suspeito', text: 'Suspeita de IAM / dor torácica intensa. Local: ' },
@@ -299,12 +303,43 @@
       setTimeout(() => el.remove(), 3200);
     }
 
+    function normalizeQueueFixedOrder(type, queue) {
+      const order = FIXED_ORDER[type] || [];
+      const arr = Array.isArray(queue) ? queue.map(v => ({ ...v })) : [];
+      const byId = new Map(arr.map(v => [String(v.id || '').trim(), v]));
+      const result = [];
+
+      order.forEach(id => {
+        const existing = byId.get(id);
+        if (existing) {
+          result.push({
+            ...existing,
+            id,
+            type,
+            status: existing.status === 'em_ocorrencia' ? 'em_ocorrencia' : 'disponivel',
+            returnSeq: typeof existing.returnSeq === 'number' ? existing.returnSeq : (existing.status === 'disponivel' ? 0 : null),
+            returned: Boolean(existing.returned)
+          });
+          byId.delete(id);
+        } else {
+          result.push({ id, type, status: 'disponivel', returnSeq: 0, returned: false });
+        }
+      });
+
+      byId.forEach(v => result.push(v));
+      return result;
+    }
+
     function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.usaQueue) && Array.isArray(parsed.usbQueue)) return parsed;
+        if (parsed && Array.isArray(parsed.usaQueue) && Array.isArray(parsed.usbQueue)) {
+          parsed.usaQueue = normalizeQueueFixedOrder('USA', parsed.usaQueue);
+          parsed.usbQueue = normalizeQueueFixedOrder('USB', parsed.usbQueue);
+          return parsed;
+        }
       } catch (e) {}
       return null;
     }
@@ -314,15 +349,8 @@
       operators: [...DEFAULT_OPERATORS],
       presets: clonePresets(),
       radioTarget: 'USA',
-      usaQueue: [
-        { id: 'USA 01', type: 'USA', status: 'disponivel', returnSeq: 0, returned: false },
-        { id: 'USA02', type: 'USA', status: 'disponivel', returnSeq: 0, returned: false }
-      ],
-      usbQueue: [
-        { id: 'USB01', type: 'USB', status: 'disponivel', returnSeq: 0, returned: false },
-        { id: 'USB02', type: 'USB', status: 'disponivel', returnSeq: 0, returned: false },
-        { id: 'USB03', type: 'USB', status: 'disponivel', returnSeq: 0, returned: false }
-      ],
+      usaQueue: normalizeQueueFixedOrder('USA', []),
+      usbQueue: normalizeQueueFixedOrder('USB', []),
       pendingUSA: null,
       pendingUSB: null,
       recentDispatches: [],
@@ -368,8 +396,14 @@
 
     function getReturnOrderMap(type) {
       const list = getQueue(type)
-        .filter(v => v.status === 'disponivel' && typeof v.returnSeq === 'number' && v.returnSeq > 0)
-        .sort((a, b) => a.returnSeq - b.returnSeq);
+        .filter(v => v.status === 'disponivel')
+        .sort((a, b) => {
+          const seqA = typeof a.returnSeq === 'number' ? a.returnSeq : 0;
+          const seqB = typeof b.returnSeq === 'number' ? b.returnSeq : 0;
+          if (seqA !== seqB) return seqA - seqB;
+          const order = FIXED_ORDER[type] || [];
+          return order.indexOf(a.id) - order.indexOf(b.id);
+        });
       const map = {};
       list.forEach((v, idx) => { map[v.id] = idx + 1; });
       return map;
@@ -397,6 +431,9 @@
       const q = getQueue(type);
       const result = mutatorFn(q);
       if (!result || !result.ok) return;
+
+      state.usaQueue = normalizeQueueFixedOrder('USA', state.usaQueue);
+      state.usbQueue = normalizeQueueFixedOrder('USB', state.usbQueue);
 
       stateVersion += 1;
       isMutating = true;
@@ -471,12 +508,14 @@
           showToast(`Nenhuma ${type} disponível para pular.`, 'warning');
           return { ok: false };
         }
-        const [moved] = q.splice(idx, 1);
-        q.push(moved);
-        showToast(`⏭️ Vez de ${moved.id} movida para o fim da fila.`, 'info');
+        const currentVtr = q[idx];
+        const maxSeq = q.reduce((m, v) => Math.max(m, typeof v.returnSeq === 'number' ? v.returnSeq : 0), 0);
+        currentVtr.returnSeq = maxSeq + 1;
+        returnCounter = Math.max(returnCounter, currentVtr.returnSeq);
+        showToast(`⏭️ Vez de ${currentVtr.id} passada para o fim da fila.`, 'info');
         return {
           ok: true,
-          payload: { action: 'vtr_pular', type, vtrId: moved.id, operator: state.operator }
+          payload: { action: 'vtr_pular', type, vtrId: currentVtr.id, returnSeq: currentVtr.returnSeq, operator: state.operator }
         };
       });
     }
@@ -501,7 +540,9 @@
     function renderColumn(type) {
       const isUsa = type === 'USA';
       const prefix = isUsa ? 'usa' : 'usb';
-      const q = getQueue(type);
+      const q = normalizeQueueFixedOrder(type, getQueue(type));
+      if (isUsa) state.usaQueue = q; else state.usbQueue = q;
+
       const nextIdx = getNextAvailableIndex(type);
       const nextVtr = nextIdx !== -1 ? q[nextIdx] : null;
       const pending = isUsa ? state.pendingUSA : state.pendingUSB;
@@ -532,8 +573,8 @@
 
       document.getElementById(`${prefix}-queue-list`).innerHTML = q.map((vtr, i) => {
         const isAvail = vtr.status === 'disponivel';
-        const isNext = i === nextIdx;
-        const retPos = retMap[vtr.id];
+        const isNext = nextVtr && vtr.id === nextVtr.id;
+        const retPos = isAvail ? retMap[vtr.id] : null;
         return `
           <div class="rounded-2xl p-3.5 border-2 flex flex-col justify-between gap-2 ${
             isNext ? (isUsa ? 'bg-red-950/50 border-red-400' : 'bg-blue-950/50 border-blue-400')
@@ -675,7 +716,10 @@
           const keepTarget = state.radioTarget;
 
           state = {
+            ...state,
             ...data.state,
+            usaQueue: normalizeQueueFixedOrder('USA', data.state.usaQueue || state.usaQueue),
+            usbQueue: normalizeQueueFixedOrder('USB', data.state.usbQueue || state.usbQueue),
             operator: keepOp || data.state.operator,
             radioTarget: keepTarget || data.state.radioTarget
           };
@@ -702,30 +746,10 @@
         const res = await fetch(WEBAPP_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...payload, state })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (data && data.ok) {
-          if (data.state && payload.clientVersion === stateVersion) {
-            const prevRecent = Array.isArray(state.recentDispatches) ? state.recentDispatches : [];
-            const prevOcc = Array.isArray(state.occurrences) ? state.occurrences : [];
-            const keepOp = state.operator;
-            const keepTarget = state.radioTarget;
-            state = {
-              ...data.state,
-              operator: keepOp || data.state.operator,
-              radioTarget: keepTarget || data.state.radioTarget
-            };
-            if (!Array.isArray(state.recentDispatches) || !state.recentDispatches.length) {
-              state.recentDispatches = prevRecent.length ? prevRecent : prevOcc.slice(0, 10);
-            }
-            if (!Array.isArray(state.occurrences) || !state.occurrences.length) {
-              state.occurrences = prevOcc.length ? prevOcc : state.recentDispatches.slice(0, 30);
-            }
-            syncReturnCounter();
-            saveLocal();
-            renderAll();
-          }
           setSyncStatus('Salvo na planilha', true);
         }
       } catch (e) {
