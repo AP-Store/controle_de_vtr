@@ -1,18 +1,25 @@
 {
   "name": "SAMU 192 — Rádio Operador",
   "short_name": "Rádio SAMU",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Despacho de ocorrências do Rádio Operador — Central de Regulação Regional SAMU 192 Sousa/PB",
+  "start_url": "/controle_de_vtr/",
+  "scope": "/controle_de_vtr/",
   "display": "standalone",
   "background_color": "#020617",
   "theme_color": "#050d1a",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff' stroke='%23dc2626' stroke-width='3'/%3E%3Crect x='26' y='12' width='12' height='40' rx='3' fill='%23dc2626'/%3E%3Crect x='12' y='26' width='40' height='12' rx='3' fill='%23dc2626'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f59e0b'/%3E%3C/svg%3E",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
